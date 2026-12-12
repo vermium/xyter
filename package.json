@@ -30,27 +30,27 @@
     "email": "vermium@zyner.org"
   },
   "dependencies": {
-    "@prisma/client": "^6.0.1",
-    "axios": "^1.4.0",
-    "chance": "^1.1.9",
-    "date-fns": "^4.1.0",
-    "discord.js": "^14.7.1",
-    "dotenv": "^16.0.3",
-    "node-schedule": "^2.1.0",
+    "@prisma/client": "6.19.3",
+    "axios": "^1.22.0",
+    "chance": "^1.1.13",
+    "date-fns": "^4.4.0",
+    "discord.js": "^14.28.1",
+    "dotenv": "^16.6.1",
+    "node-schedule": "^2.1.2",
     "pino": "^10.4.0",
-    "prisma": "6.4.1"
+    "prisma": "6.19.3"
   },
   "devDependencies": {
-    "@types/chance": "1.1.6",
-    "@types/node-schedule": "2.1.7",
-    "@typescript-eslint/eslint-plugin": "^8.18.0",
-    "@typescript-eslint/parser": "^8.18.0",
-    "eslint": "^9.16.0",
-    "eslint-config-prettier": "^9.1.0",
+    "@types/chance": "^1.1.8",
+    "@types/node-schedule": "^2.1.8",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^9.1.2",
     "eslint-plugin-no-loops": "0.4.0",
-    "eslint-plugin-prettier": "5.2.1",
-    "nodemon": "^3.1.7",
-    "prettier": "^3.4.2",
-    "typescript": "^5.0.4"
+    "eslint-plugin-prettier": "^5.5.7",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3"
   }
 }
