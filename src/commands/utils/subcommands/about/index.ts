@@ -64,7 +64,7 @@ export const execute = async (interaction: CommandInteraction) => {
     embeds: [embed],
     components: [
       new ActionRowBuilder<ButtonBuilder>().addComponents(
-        linkButton("Discord Server", "https://s.zyner.org/discord", "💬"),
+        linkButton("Discord Server", "https://go.zyner.org/discord", "💬"),
         linkButton("GitHub", "https://github.com/vermium/xyter")
       ),
     ],

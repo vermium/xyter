@@ -9,7 +9,7 @@
   <br>
 
 <p align="center">
-  <a href="https://s.zyner.org/discord">
+  <a href="https://go.zyner.org/discord">
     <img src="https://img.shields.io/discord/774981996878626847.svg?label=Discord&logo=Discord&colorB=7289da&style=for-the-badge" alt="Support">
   </a>
 </p>
@@ -30,7 +30,7 @@
 
 Xyter is a privacy-focused bot - by making a lot of features opt-in and can easily be enabled/disabled by server owners. We are not and will never be one of those who makes proprietary code and making money out of it, we are happily accepting donations to make Xyter even better. And of course, you can self-host this bot or use our cloud instance if you want. We are happily helping you setting up your own instance and we provide same support regardless of if you self-host it or if we host it.
 
-[Installation](#installation) is easy, bot is only supported officially when hosted on **Linux**, if you don't have much Linux knowledge we are happy to help you out on our [Discord server](https://s.zyner.org/discord)! When you have installed the bot you manage settings from within Discord aside from global settings.
+[Installation](#installation) is easy, bot is only supported officially when hosted on **Linux**, if you don't have much Linux knowledge we are happy to help you out on our [Discord server](https://go.zyner.org/discord)! When you have installed the bot you manage settings from within Discord aside from global settings.
 
 **The default set of modules includes and is not limited to:**
 
@@ -51,13 +51,13 @@ Xyter is a privacy-focused bot - by making a lot of features opt-in and can easi
 - [Pterodactyl](https://xyter.zyner.org/docs/flavors/on-premise/pterodactyl)
 
 If after reading the guide you are still experiencing issues, feel free to join the
-[Official Discord Server](https://s.zyner.org/discord) and ask in the **#support** channel for help.
+[Official Discord Server](https://go.zyner.org/discord) and ask in the **#support** channel for help.
 
 # Join the community!
 
 **Xyter** is in continuous development, and is currently still in **beta**!
 
-Join us on our [Official Discord Server](https://s.zyner.org/discord)!
+Join us on our [Official Discord Server](https://go.zyner.org/discord)!
 
 # License
 

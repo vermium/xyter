@@ -19,7 +19,7 @@ export default async (
         .setLabel("Report Problem")
         .setStyle(ButtonStyle.Link)
         .setEmoji("✏️")
-        .setURL("https://s.zyner.org/discord")
+        .setURL("https://go.zyner.org/discord")
     );
 
     const errorEmbed = new EmbedBuilder()
