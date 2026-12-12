@@ -47,11 +47,9 @@
     "@types/pg": "^8.23.1",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
-    "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-no-loops": "0.4.0",
-    "eslint-plugin-prettier": "^5.5.7",
     "nodemon": "^3.1.14",
     "prettier": "^3.10.2",
     "typescript": "^6.0.3"
