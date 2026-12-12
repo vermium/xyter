@@ -1,11 +1,20 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { PrismaClient } from "../generated/prisma/client";
 import logger from "../utils/logger";
 
 const LATENCY_THRESHOLD = 1000; // Threshold in milliseconds
 
-// Prisma 6.14 removed $use. $extends replaces it, but its client type is not
-// assignable to PrismaClient, which the credit helpers require.
-const prisma = new PrismaClient().$extends({
+const databaseUrl = process.env.XYTER_DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error("XYTER_DATABASE_URL is not set");
+}
+
+// $extends logs queries. Its return type is not assignable to PrismaClient,
+// which the credit helpers require.
+const prisma = new PrismaClient({
+  adapter: new PrismaMariaDb(databaseUrl),
+}).$extends({
   query: {
     async $allOperations({ model, operation, args, query }) {
       const before = Date.now();

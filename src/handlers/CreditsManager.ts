@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../generated/prisma/client";
 import { Guild, User } from "discord.js";
 import logger from "../utils/logger";
 import prisma from "./prisma";

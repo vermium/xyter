@@ -1,4 +1,4 @@
-import { Cooldown } from "@prisma/client";
+import { Cooldown } from "../generated/prisma/client";
 import { Guild, User } from "discord.js";
 import logger from "../utils/logger";
 import prisma from "./prisma";

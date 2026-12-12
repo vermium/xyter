@@ -1,4 +1,4 @@
-import { Cooldown } from "@prisma/client";
+import { Cooldown } from "../../../../../generated/prisma/client";
 import { formatDistanceToNow } from "date-fns";
 import {
   ActionRowBuilder,

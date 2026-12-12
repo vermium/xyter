@@ -16,9 +16,8 @@
           packages = with pkgs; [
             docker
             nodejs
-            # Same Prisma 6 release as package.json. Its setup hook exports the
-            # engine paths Prisma looks for on NixOS.
-            prisma-engines_6
+            # Schema engine for the Prisma CLI on NixOS. Same release as package.json.
+            prisma-engines_7
           ];
         };
       });

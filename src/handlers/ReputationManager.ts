@@ -1,4 +1,4 @@
-import { UserReputation } from "@prisma/client";
+import { UserReputation } from "../generated/prisma/client";
 import { User } from "discord.js";
 import prisma from "./prisma";
 
