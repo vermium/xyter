@@ -1,7 +1,7 @@
 services:
   xyter:
     container_name: xyter
-    image: zyner/xyter
+    image: ghcr.io/vermium/xyter:latest
     #build:
     #  context: .
     restart: unless-stopped

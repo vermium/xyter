@@ -20,7 +20,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://git.zyner.org/meta/xyter.git"
+    "url": "git+https://github.com/vermium/xyter.git"
   },
   "author": "Vermium Sifell <vermium@zyner.org> (https://zyner.org)",
   "contributors": [
@@ -28,7 +28,7 @@
   ],
   "license": "GPL-3.0-only",
   "bugs": {
-    "url": "https://github.com/ZynerOrg/xyter/issues",
+    "url": "https://github.com/vermium/xyter/issues",
     "email": "vermium@zyner.org"
   },
   "dependencies": {

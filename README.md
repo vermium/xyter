@@ -35,7 +35,6 @@ Xyter is a privacy-focused bot - by making a lot of features opt-in and can easi
 **The default set of modules includes and is not limited to:**
 
 - Credits (balance,gift,top,work including administrative commands such as give,take,set,transfer)
-- Counters (allows you to create channels that only allows a specific word to be sent, user needs to wait until someone else has sent before sending it again)
 - Fun (currently only includes meme)
 - Shop (allows users to purchase with their credits, custom roles in the discord server and server hosting via [Ctrlpanel.gg](https://ctrlpanel.gg/) if the server has enabled and is hosting their own hosting solution)
 - Moderation (currently only includes a prune command, this is because we don't want to implement more damaging commands yet until we have a better solution for permissions)
