@@ -20,7 +20,10 @@ export const execute = async (member: GuildMember) => {
       },
     });
   } catch (error) {
-    logger.error(`Error deleting guild member: ${error}`);
+    logger.error(
+      { err: error, guildId: guild.id, userId: user.id },
+      "Error deleting guild member",
+    );
     // Handle the error appropriately (e.g., sending an error message, etc.)
   }
 };

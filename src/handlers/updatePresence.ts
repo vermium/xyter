@@ -10,7 +10,7 @@ export default async (client: Client) => {
 
   const memberCount = guilds.cache.reduce(
     (acc, guild) => acc + (guild.memberCount || 0),
-    0
+    0,
   );
   const guildCount = guilds.cache.size;
 
@@ -34,19 +34,12 @@ export default async (client: Client) => {
 
   try {
     await user.setActivity(activity);
-    logger.debug({
-      guildCount,
-      memberCount,
-      message: "Presence updated",
-      activity,
-    });
+    logger.debug({ guildCount, memberCount, activity }, "Presence updated");
   } catch (error) {
-    logger.error({
-      guildCount,
-      memberCount,
-      message: "Failed to update presence",
-      error,
-    });
+    logger.error(
+      { err: error, guildCount, memberCount },
+      "Failed to update presence",
+    );
     throw new Error("Failed to update presence");
   }
 };

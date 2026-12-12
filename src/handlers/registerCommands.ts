@@ -47,7 +47,7 @@ export default async (client: Client) => {
           level: "error",
         });
       }
-    })
+    }),
   );
 
   await Promise.all([
@@ -56,7 +56,10 @@ export default async (client: Client) => {
       ? application.commands.set(builders, process.env.DISCORD_GUILD_ID)
       : Promise.resolve(),
   ]).then(() => {
-    logger.info({ builders, message: "Registered commands!" });
+    logger.info(
+      { commands: builders.map((command) => command.name) },
+      "Registered commands!",
+    );
   });
 
   return profiler.done({

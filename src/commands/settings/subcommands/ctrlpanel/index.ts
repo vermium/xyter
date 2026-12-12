@@ -24,14 +24,14 @@ export const builder = (command: SlashCommandSubcommandBuilder) => {
         .setRequired(true)
         .addChoices(
           { name: "HTTPS (secure)", value: "https" },
-          { name: "HTTP (insecure)", value: "http" }
-        )
+          { name: "HTTP (insecure)", value: "http" },
+        ),
     )
     .addStringOption((option) =>
-      option.setName("domain").setDescription("API domain").setRequired(true)
+      option.setName("domain").setDescription("API domain").setRequired(true),
     )
     .addStringOption((option) =>
-      option.setName("token").setDescription("API Token").setRequired(true)
+      option.setName("token").setDescription("API Token").setRequired(true),
     );
 };
 
@@ -69,7 +69,7 @@ export const execute = async (interaction: ChatInputCommandInteraction) => {
     await sendResponse(interaction, { embeds: [embedSuccess] });
   } catch (error: unknown) {
     if (error instanceof CtrlPanelAPIError) {
-      logger.error("CtrlPanelAPI error:", error.message);
+      logger.error({ err: error }, "CtrlPanelAPI error");
       throw error;
     }
   }

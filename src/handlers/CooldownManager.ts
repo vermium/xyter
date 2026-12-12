@@ -8,7 +8,7 @@ class CooldownManager {
     cooldownItem: string,
     guild: Guild | null,
     user: User | null,
-    expiresAt: Date
+    expiresAt: Date,
   ): Promise<void> {
     const data = {
       cooldownItem,
@@ -20,7 +20,7 @@ class CooldownManager {
     const existingCooldown = await this.checkCooldown(
       cooldownItem,
       guild,
-      user
+      user,
     );
 
     if (existingCooldown) {
@@ -37,22 +37,21 @@ class CooldownManager {
     }
 
     if (guild && user) {
-      logger.verbose(
-        `Set guild member cooldown: ${cooldownItem} in guild ${guild.id} for user ${user.id}`
+      logger.debug(
+        { cooldownItem, guildId: guild.id, userId: user.id },
+        "Set guild member cooldown",
       );
     } else if (guild) {
-      logger.verbose(
-        `Set guild cooldown: ${cooldownItem} in guild ${guild.id}`
-      );
+      logger.debug({ cooldownItem, guildId: guild.id }, "Set guild cooldown");
     } else if (user) {
-      logger.verbose(`Set user cooldown: ${cooldownItem} for user ${user.id}`);
+      logger.debug({ cooldownItem, userId: user.id }, "Set user cooldown");
     }
   }
 
   async checkCooldown(
     cooldownItem: string,
     guild: Guild | null,
-    user: User | null
+    user: User | null,
   ): Promise<Cooldown | null> {
     const start = Date.now();
     const where = {
@@ -64,16 +63,19 @@ class CooldownManager {
     const duration = Date.now() - start;
 
     if (guild && user) {
-      logger.verbose(
-        `Checked guild member cooldown: ${cooldownItem} in guild ${guild.id} for user ${user.id}. Duration: ${duration}ms`
+      logger.debug(
+        { cooldownItem, guildId: guild.id, userId: user.id, duration },
+        "Checked guild member cooldown",
       );
     } else if (guild) {
-      logger.verbose(
-        `Checked guild cooldown: ${cooldownItem} in guild ${guild.id}. Duration: ${duration}ms`
+      logger.debug(
+        { cooldownItem, guildId: guild.id, duration },
+        "Checked guild cooldown",
       );
     } else if (user) {
-      logger.verbose(
-        `Checked user cooldown: ${cooldownItem} for user ${user.id}. Duration: ${duration}ms`
+      logger.debug(
+        { cooldownItem, userId: user.id, duration },
+        "Checked user cooldown",
       );
     }
 
@@ -83,7 +85,7 @@ class CooldownManager {
   async checkCooldowns(
     cooldownItem: string,
     guild: Guild | null,
-    user: User | null
+    user: User | null,
   ): Promise<{
     guildCooldown: Cooldown | null;
     userCooldown: Cooldown | null;
