@@ -298,7 +298,7 @@ class CreditsManager {
         fromTransaction: updatedFromTransaction,
         toTransaction: updatedToTransaction,
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       logger.error(
         {
           err: error,
@@ -313,23 +313,21 @@ class CreditsManager {
   }
 
   async topUsers(guild: Guild, userAmount: number) {
-    return await prisma.$transaction(async (tx) => {
-      const topUsers = await prisma.guildMemberCredit.findMany({
-        where: {
-          guildId: guild.id,
-        },
-        orderBy: {
-          balance: "desc",
-        },
-        take: userAmount,
-      });
-
-      // 2. Verify that there are some top users.
-      if (!topUsers) throw new Error("No top users found");
-
-      // 3. Return top users.
-      return topUsers;
+    const topUsers = await prisma.guildMemberCredit.findMany({
+      where: {
+        guildId: guild.id,
+      },
+      orderBy: {
+        balance: "desc",
+      },
+      take: userAmount,
     });
+
+    // 2. Verify that there are some top users.
+    if (!topUsers) throw new Error("No top users found");
+
+    // 3. Return top users.
+    return topUsers;
   }
 
   async upsertGuildMember(guild: Guild, user: User) {

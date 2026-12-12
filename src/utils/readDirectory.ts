@@ -12,6 +12,6 @@ export default async (filePath: string) => {
   } catch (error) {
     const errorMessage = `Error checking directory ${filePath}: ${error}`;
     logger.error({ err: error, directoryPath }, errorMessage);
-    throw new Error(errorMessage);
+    throw new Error(errorMessage, { cause: error });
   }
 };

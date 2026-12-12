@@ -80,7 +80,8 @@ export const execute = async (
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException).code === "ENOTFOUND") {
       throw new Error(
-        `Sorry, we couldn't find the address for the requested query: ${query}.`
+        `Sorry, we couldn't find the address for the requested query: ${query}.`,
+        { cause: error }
       );
     } else {
       throw error;

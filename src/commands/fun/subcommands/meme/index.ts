@@ -59,7 +59,8 @@ export const execute = async (
     });
   } catch (error) {
     throw new Error(
-      "Sorry, we couldn't fetch a meme at the moment. Please try again later."
+      "Sorry, we couldn't fetch a meme at the moment. Please try again later.",
+      { cause: error }
     );
   }
 

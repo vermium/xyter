@@ -10,7 +10,7 @@
     "start": "node dist",
     "start:migrate:prod": "prisma migrate deploy && npm run start",
     "prettier-format": "prettier 'src/**/*.ts' --write",
-    "lint": "eslint ./src --ext .ts"
+    "lint": "eslint src"
   },
   "keywords": [
     "Zyner",
@@ -41,11 +41,12 @@
     "prisma": "6.19.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/chance": "^1.1.8",
     "@types/node-schedule": "^2.1.8",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^9.1.2",
     "eslint-plugin-no-loops": "0.4.0",
     "eslint-plugin-prettier": "^5.5.7",

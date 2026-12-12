@@ -40,6 +40,6 @@ export default async (client: Client) => {
       { err: error, guildCount, memberCount },
       "Failed to update presence",
     );
-    throw new Error("Failed to update presence");
+    throw new Error("Failed to update presence", { cause: error });
   }
 };
