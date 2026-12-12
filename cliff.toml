@@ -1,0 +1,42 @@
+# https://git-cliff.org/docs/configuration
+[changelog]
+body = """
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {% if commit.scope %}*({{ commit.scope }})* {% endif %}\
+{% if commit.breaking %}**breaking** {% endif %}\
+{{ commit.message | split(pat="\n") | first | trim }}\
+ ([{{ commit.id | truncate(length=7, end="") }}](https://github.com/vermium/xyter/commit/{{ commit.id }}))\
+{% if commit.breaking and commit.body %}
+  {{ commit.body | trim }}
+{% endif %}
+{% endfor %}
+{% endfor %}
+{% if version and previous.version %}
+**Full Changelog**: https://github.com/vermium/xyter/compare/{{ previous.version }}...{{ version }}
+{% endif %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+protect_breaking_commits = true
+filter_commits = false
+tag_pattern = "[0-9]{4}\\.[0-9]+\\.[0-9]+"
+sort_commits = "newest"
+commit_parsers = [
+  { message = "^feat", group = "<!-- 0 -->Features" },
+  { message = "^fix", group = "<!-- 1 -->Bug Fixes" },
+  { message = "^perf", group = "<!-- 2 -->Performance" },
+  { message = "^refactor", group = "<!-- 3 -->Refactor" },
+  { message = "^docs|^doc", group = "<!-- 4 -->Documentation" },
+  { message = "^style", group = "<!-- 5 -->Styling" },
+  { message = "^test", group = "<!-- 6 -->Testing" },
+  { message = "^build", group = "<!-- 7 -->Build" },
+  { message = "^ci", group = "<!-- 8 -->CI" },
+  { message = "^chore", group = "<!-- 9 -->Chores" },
+  { message = "^revert", group = "<!-- 10 -->Reverts" },
+  { message = ".*", group = "<!-- 11 -->Other" },
+]
