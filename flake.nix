@@ -9,26 +9,17 @@
   outputs = { self, flake-utils, nixpkgs }:
     flake-utils.lib.eachDefaultSystem (system:
       let
-        overlays = [ (self: super: rec { nodejs = super.nodejs-19_x; }) ];
+        overlays = [ (self: super: { nodejs = super.nodejs_26; }) ];
         pkgs = import nixpkgs { inherit overlays system; };
       in {
         devShells.default = pkgs.mkShell {
-          buildInputs = with pkgs; [
-            node2nix
+          packages = with pkgs; [
             docker
             nodejs
-
-            # Node Packages
-            nodePackages.typescript
-            nodePackages.prisma
+            # Same Prisma 6 release as package.json. Its setup hook exports the
+            # engine paths Prisma looks for on NixOS.
+            prisma-engines_6
           ];
-          shellHook = with pkgs; ''
-            export PRISMA_MIGRATION_ENGINE_BINARY="${prisma-engines}/bin/migration-engine"
-            export PRISMA_QUERY_ENGINE_BINARY="${prisma-engines}/bin/query-engine"
-            export PRISMA_QUERY_ENGINE_LIBRARY="${prisma-engines}/lib/libquery_engine.node"
-            export PRISMA_INTROSPECTION_ENGINE_BINARY="${prisma-engines}/bin/introspection-engine"
-            export PRISMA_FMT_BINARY="${prisma-engines}/bin/prisma-fmt"
-          '';
         };
       });
 }

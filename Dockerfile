@@ -1,5 +1,5 @@
 # Build
-FROM node:20-alpine3.21 AS build
+FROM node:26-alpine3.25 AS build
 
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -8,7 +8,7 @@ COPY . .
 RUN npx prisma generate && npm run build
 
 # Deploy
-FROM node:20-alpine3.21 AS deploy
+FROM node:26-alpine3.25 AS deploy
 
 WORKDIR /app
 
