@@ -16,7 +16,7 @@ const pinoLevels: Record<string, pino.Level> = {
 const resolveLevel = (level: string): pino.Level => pinoLevels[level] ?? "info";
 
 const logger = pino({
-  level: resolveLevel(process.env.LOG_LEVEL || "info"),
+  level: resolveLevel(process.env.XYTER_LOG_LEVEL || "info"),
   messageKey: "message",
   timestamp: pino.stdTimeFunctions.isoTime,
   // Pino's default level is a number. Loki can use a string level as a label.

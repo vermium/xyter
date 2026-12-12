@@ -46,7 +46,7 @@ export const execute = async (interaction: ChatInputCommandInteraction) => {
             : `Your avatar is available to [download here](${avatarUrl}).`
         )
         .setThumbnail(avatarUrl)
-        .setColor(process.env.EMBED_COLOR_SUCCESS),
+        .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS),
     ],
   });
 };

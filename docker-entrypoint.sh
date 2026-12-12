@@ -13,8 +13,8 @@ wait_for_db() {
     echo "Database is ready!"
 }
 
-# Parse the DATABASE_URL into individual variables
-DB_URL="${DATABASE_URL#*://}"
+# Parse the database URL into individual variables
+DB_URL="${XYTER_DATABASE_URL#*://}"
 DB_USER="${DB_URL%%:*}"
 DB_URL="${DB_URL#*:}"
 DB_PASSWORD="${DB_URL%%@*}"

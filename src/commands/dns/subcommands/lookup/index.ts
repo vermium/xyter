@@ -51,7 +51,7 @@ export const execute = async (
             url: "https://ipinfo.io",
             iconURL: "https://ipinfo.io/static/favicon-96x96.png?v3",
           })
-          .setColor(process.env.EMBED_COLOR_SUCCESS)
+          .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
           .setFooter({
             text: `Requested by ${user.username}`,
             iconURL: user.displayAvatarURL(),

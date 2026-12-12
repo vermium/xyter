@@ -31,7 +31,7 @@ export default async (
       .setColor("#FFCC66")
       .setTimestamp();
 
-    if (process.env.NODE_ENV === "development" && error.stack !== undefined) {
+    if (process.env.XYTER_NODE_ENV === "development" && error.stack !== undefined) {
       errorEmbed.addFields({
         name: "Error Stack",
         value: codeBlock(error.stack),

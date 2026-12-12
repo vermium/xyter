@@ -72,7 +72,7 @@ export const execute = async (interaction: ChatInputCommandInteraction) => {
 
   await channel.bulkDelete(messagesToDeleteArray, true).then(async () => {
     const interactionEmbed = new EmbedBuilder()
-      .setColor(process.env.EMBED_COLOR_SUCCESS)
+      .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
       .setAuthor({ name: "🤖 Moderation" })
       .setDescription(
         `Successfully deleted ${messagesToDeleteArray.length} messages.`

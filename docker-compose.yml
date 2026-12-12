@@ -7,6 +7,8 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      TZ: ${XYTER_TZ}
     depends_on:
       - mariadb
 
@@ -29,5 +31,11 @@ services:
       - 3306:3306
     volumes:
       - ./db:/config
-    env_file:
-      - .env
+    environment:
+      TZ: ${XYTER_TZ}
+      PUID: ${XYTER_PUID}
+      PGID: ${XYTER_PGID}
+      MYSQL_ROOT_PASSWORD: ${XYTER_MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${XYTER_MYSQL_DATABASE}
+      MYSQL_USER: ${XYTER_MYSQL_USER}
+      MYSQL_PASSWORD: ${XYTER_MYSQL_PASSWORD}

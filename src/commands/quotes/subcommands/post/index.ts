@@ -84,7 +84,7 @@ export const execute = async (
       name: `Quote of ${quoteUser.username}`,
       iconURL: quoteUser.displayAvatarURL(),
     })
-    .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
     .setDescription(quoteString)
     .setFooter({
       text: `Posted by ${user.username}`,
@@ -97,7 +97,7 @@ export const execute = async (
   await sentMessage.react("👎");
 
   const postEmbed = new EmbedBuilder()
-    .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
     .setDescription("Successfully posted the quote!");
 
   await sendResponse(interaction, { embeds: [postEmbed] });

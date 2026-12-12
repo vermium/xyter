@@ -45,7 +45,7 @@ export const execute = async (
   const creditsAmount = options.getInteger("amount", true);
 
   const embedSuccess = new EmbedBuilder()
-    .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
     .setAuthor({ name: "💳 Credits Manager" })
     .setDescription(
       `    Successfully set ${creditsAmount} credits to the user.`

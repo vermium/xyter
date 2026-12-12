@@ -89,7 +89,7 @@ const createRecipientEmbed = async (
     .setAuthor({
       name: `🎁 ${sender.username} sent you a gift!`,
     })
-    .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
     .setDescription(`You've received ${amount} credits as a gift!`)
     .setThumbnail(sender.displayAvatarURL())
     .setFooter({
@@ -119,7 +119,7 @@ const createSenderEmbed = async (
     .setAuthor({
       name: `🎁 You sent a gift to ${recipient.username}!`,
     })
-    .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
     .setDescription(`You've sent ${amount} credits as a gift!`)
     .setThumbnail(recipient.displayAvatarURL())
     .setFooter({

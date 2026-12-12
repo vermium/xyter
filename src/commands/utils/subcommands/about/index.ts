@@ -29,8 +29,8 @@ export const execute = async (interaction: CommandInteraction) => {
     0
   );
   const version = process.env.XYTER_VERSION;
-  const hostName = process.env.BOT_HOSTER_NAME;
-  const hostUrl = process.env.BOT_HOSTER_URL;
+  const hostName = process.env.XYTER_BOT_HOSTER_NAME;
+  const hostUrl = process.env.XYTER_BOT_HOSTER_URL;
 
   const fields = [
     field("Servers", guildCount.toLocaleString("en-US")),
@@ -52,7 +52,7 @@ export const execute = async (interaction: CommandInteraction) => {
     .setDescription(
       "A multi-purpose Discord bot by [Zyner](https://zyner.org)."
     )
-    .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
     .addFields(fields)
     .setFooter({
       text: `Requested by ${user.username}`,

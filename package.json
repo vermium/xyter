@@ -4,7 +4,7 @@
   "description": "A multi purpose Discord bot written in TypeScript with Discord.js",
   "main": "dist/index.js",
   "scripts": {
-    "dev": "tsc --watch & NODE_ENV=development nodemon dist",
+    "dev": "tsc --watch & XYTER_NODE_ENV=development nodemon dist",
     "build": "tsc -p .",
     "prisma:generate": "prisma generate",
     "start": "node dist",

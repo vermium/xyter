@@ -107,5 +107,5 @@ function createEmbed(content: MemeContent, authorData: AuthorData) {
       text: `Meme by ${content.author} | 👍 ${content.ups}`,
       iconURL: authorData.icon_img.split("?").shift(),
     })
-    .setColor(process.env.EMBED_COLOR_SUCCESS);
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS);
 }

@@ -28,7 +28,7 @@ export const execute = async (interaction: CommandInteraction) => {
 
   const embed = new EmbedBuilder()
     .setAuthor({ name: `🏅 ${guild.name}` })
-    .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
     .setDescription(
       ranked.length
         ? ranked

@@ -52,8 +52,8 @@ export default async (client: Client) => {
 
   await Promise.all([
     application.commands.set(builders),
-    process.env.NODE_ENV === "development"
-      ? application.commands.set(builders, process.env.DISCORD_GUILD_ID)
+    process.env.XYTER_NODE_ENV === "development"
+      ? application.commands.set(builders, process.env.XYTER_DISCORD_GUILD_ID)
       : Promise.resolve(),
   ]).then(() => {
     logger.info(

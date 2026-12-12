@@ -60,7 +60,7 @@ export const execute = async (
 
   // Constructing the transfer embed
   const transferEmbed = new EmbedBuilder()
-    .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
     .addFields(
       { name: "📤 Sender", value: fromUser.username, inline: true },
       { name: "📥 Recipient", value: toUser.username, inline: true },

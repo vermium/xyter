@@ -20,7 +20,7 @@ import logger from "./utils/logger";
     await registerEvents(client);
     await scheduleJobs(client);
 
-    await client.login(process.env.DISCORD_TOKEN);
+    await client.login(process.env.XYTER_DISCORD_TOKEN);
   } catch (error) {
     logger.error({ err: error }, "An error occurred in the main process");
   }

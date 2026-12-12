@@ -39,7 +39,7 @@ export const execute = async (interaction: ChatInputCommandInteraction) => {
   const userEconomy = await creditsManager.give(guild, user, dailyBonusAmount);
 
   const embed = new EmbedBuilder()
-    .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
     .setAuthor({
       name: "🌟 Daily Treasure Claimed",
     })

@@ -100,7 +100,7 @@ export const execute = async (interaction: ChatInputCommandInteraction) => {
   const userBalance = await creditsManager.balance(guild, user);
 
   const embedSuccess = new EmbedBuilder()
-    .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS)
     .setAuthor({
       name: `${user.username}'s Work Result`,
       iconURL: user.displayAvatarURL(),

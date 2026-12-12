@@ -66,7 +66,7 @@ export const execute = async (interaction: ChatInputCommandInteraction) => {
     })
     .setDescription(interactionMessage)
     .setTimestamp()
-    .setColor(process.env.EMBED_COLOR_SUCCESS);
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS);
 
   await sendResponse(interaction, {
     embeds: [interactionEmbed],

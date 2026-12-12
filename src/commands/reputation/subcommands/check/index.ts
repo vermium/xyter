@@ -46,7 +46,7 @@ export const execute = async (interaction: ChatInputCommandInteraction) => {
     })
     .setThumbnail(checkUser.displayAvatarURL())
     .setTimestamp()
-    .setColor(process.env.EMBED_COLOR_SUCCESS);
+    .setColor(process.env.XYTER_EMBED_COLOR_SUCCESS);
 
   await sendResponse(interaction, {
     embeds: [interactionEmbed],
