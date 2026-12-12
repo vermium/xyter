@@ -35,7 +35,7 @@
     "chance": "^1.1.13",
     "date-fns": "^4.4.0",
     "discord.js": "^14.28.1",
-    "dotenv": "^16.6.1",
+    "dotenv": "^18.0.10",
     "node-schedule": "^2.1.2",
     "pino": "^10.4.0",
     "prisma": "6.19.3"
