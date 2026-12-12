@@ -1,6 +1,6 @@
 import js from "@eslint/js";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
-import prettier from "eslint-config-prettier";
+import prettier from "eslint-config-prettier/flat";
 import noLoops from "eslint-plugin-no-loops";
 
 const files = ["src/**/*.ts"];
