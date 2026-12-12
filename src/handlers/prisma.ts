@@ -1,37 +1,41 @@
 import { PrismaClient } from "@prisma/client";
 import logger from "../utils/logger";
 
-const prisma = new PrismaClient();
 const LATENCY_THRESHOLD = 1000; // Threshold in milliseconds
 
-prisma.$use(async (params, next) => {
-  const before = Date.now();
-  try {
-    const result = await next(params);
-    const after = Date.now();
-    const duration = after - before;
+// Prisma 6.14 removed $use. $extends replaces it, but its client type is not
+// assignable to PrismaClient, which the credit helpers require.
+const prisma = new PrismaClient().$extends({
+  query: {
+    async $allOperations({ model, operation, args, query }) {
+      const before = Date.now();
+      try {
+        const result = await query(args);
+        const duration = Date.now() - before;
 
-    logger.debug(
-      { duration, model: params.model, action: params.action },
-      `Query ${params.model}.${params.action} took ${duration}ms`,
-    );
+        logger.debug(
+          { duration, model, action: operation },
+          `Query ${model}.${operation} took ${duration}ms`,
+        );
 
-    if (duration > LATENCY_THRESHOLD) {
-      logger.warn(
-        { duration, model: params.model, action: params.action },
-        `High latency query: ${params.model}.${params.action}`,
-      );
-    }
+        if (duration > LATENCY_THRESHOLD) {
+          logger.warn(
+            { duration, model, action: operation },
+            `High latency query: ${model}.${operation}`,
+          );
+        }
 
-    return result;
-  } catch (error) {
-    logger.error(
-      { err: error, model: params.model, action: params.action },
-      `Error executing query ${params.model}.${params.action}`,
-    );
+        return result;
+      } catch (error) {
+        logger.error(
+          { err: error, model, action: operation },
+          `Error executing query ${model}.${operation}`,
+        );
 
-    throw error;
-  }
-});
+        throw error;
+      }
+    },
+  },
+}) as unknown as PrismaClient;
 
 export default prisma;
