@@ -14,13 +14,15 @@ Linux is the supported platform. Global settings come from the environment. Per-
 - **Quotes:** post a saved quote. Configure the channel with `/settings`.
 - **Reputation:** check and repute. Reputation is global for that bot instance, not per server.
 - **Moderation:** prune.
-- **Fun:** meme.
+- **Fun:** a random meme from KLIPY.
 - **DNS:** look up a domain or IP.
 - **Utils:** about and avatar.
 
 ## Installation
 
 You need a Discord bot token and a PostgreSQL database. The only database setting is `XYTER_DATABASE_URL`. Copy `.env.example` to `.env` and fill in the token, the client id, and that URL. Write the URL out in full. Compose does not expand `${...}` inside `env_file` values.
+
+`/fun meme` also needs `XYTER_KLIPY_API_KEY`, a key from the [KLIPY Partner Panel](https://partner.klipy.com/). A test key allows 100 calls an hour.
 
 ### Docker Compose
 

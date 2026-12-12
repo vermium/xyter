@@ -17,6 +17,7 @@ declare global {
       XYTER_REPUTATION_TIMEOUT: string;
       XYTER_BOT_HOSTER_NAME: string;
       XYTER_BOT_HOSTER_URL: string;
+      XYTER_KLIPY_API_KEY: string;
     }
   }
 }
