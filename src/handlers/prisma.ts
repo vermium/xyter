@@ -1,4 +1,4 @@
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 import logger from "../utils/logger";
 
@@ -13,7 +13,7 @@ if (!databaseUrl) {
 // $extends logs queries. Its return type is not assignable to PrismaClient,
 // which the credit helpers require.
 const prisma = new PrismaClient({
-  adapter: new PrismaMariaDb(databaseUrl),
+  adapter: new PrismaPg(databaseUrl),
 }).$extends({
   query: {
     async $allOperations({ model, operation, args, query }) {

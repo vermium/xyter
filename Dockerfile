@@ -15,7 +15,7 @@ WORKDIR /app
 ARG XYTER_VERSION
 ENV XYTER_VERSION=$XYTER_VERSION
 
-RUN apk add --no-cache mysql-client
+RUN apk add --no-cache postgresql-client
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 

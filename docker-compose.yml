@@ -10,32 +10,29 @@ services:
     environment:
       TZ: ${XYTER_TZ}
     depends_on:
-      - mariadb
+      - postgres
 
-  phpmyadmin:
-    container_name: phpmyadmin
-    image: phpmyadmin:5
+  adminer:
+    container_name: adminer
+    image: adminer:6
     restart: unless-stopped
     ports:
-      - 8080:80
+      - 8080:8080
     environment:
-      - PMA_HOST=mariadb
+      ADMINER_DEFAULT_SERVER: postgres
     depends_on:
-      - mariadb
+      - postgres
 
-  mariadb:
-    container_name: mariadb
-    image: lscr.io/linuxserver/mariadb:latest
+  postgres:
+    container_name: postgres
+    image: postgres:17
     restart: unless-stopped
     ports:
-      - 3306:3306
+      - 5432:5432
     volumes:
-      - ./db:/config
+      - ./pg:/var/lib/postgresql/data
     environment:
       TZ: ${XYTER_TZ}
-      PUID: ${XYTER_PUID}
-      PGID: ${XYTER_PGID}
-      MYSQL_ROOT_PASSWORD: ${XYTER_MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${XYTER_MYSQL_DATABASE}
-      MYSQL_USER: ${XYTER_MYSQL_USER}
-      MYSQL_PASSWORD: ${XYTER_MYSQL_PASSWORD}
+      POSTGRES_USER: ${XYTER_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${XYTER_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${XYTER_POSTGRES_DATABASE}

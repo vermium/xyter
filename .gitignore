@@ -2,6 +2,7 @@ json.sqlite
 node_modules
 .env
 db/
+pg/
 
 # Build
 build/
