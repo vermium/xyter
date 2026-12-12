@@ -1,4 +1,4 @@
-import { formatDuration, intervalToDuration, subMilliseconds } from "date-fns";
+import { formatDuration, intervalToDuration } from "date-fns";
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -25,47 +25,73 @@ export const execute = async (interaction: CommandInteraction) => {
 
   const guildCount = client.guilds.cache.size;
   const memberCount = client.guilds.cache.reduce(
-    (a, g) => a + g.memberCount,
+    (total, cachedGuild) => total + cachedGuild.memberCount,
     0
   );
   const version = process.env.XYTER_VERSION;
+  const hostName = process.env.BOT_HOSTER_NAME;
+  const hostUrl = process.env.BOT_HOSTER_URL;
 
-  const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder()
-      .setLabel("Documentation")
-      .setStyle(ButtonStyle.Link)
-      .setEmoji("📚")
-      .setURL("https://s.zyner.org/xyter-docs"),
-    new ButtonBuilder()
-      .setLabel("Discord Server")
-      .setStyle(ButtonStyle.Link)
-      .setEmoji("💬")
-      .setURL("https://s.zyner.org/discord")
-  );
+  const fields = [
+    field("Servers", guildCount.toLocaleString("en-US")),
+    field("Users", memberCount.toLocaleString("en-US")),
+    field("Uptime", formatUptime(client.uptime)),
+  ];
+  if (version) fields.push(field("Version", version));
+  if (hostName) {
+    fields.push(
+      field("Hosted by", hostUrl ? `[${hostName}](${hostUrl})` : hostName)
+    );
+  }
 
-  const uptimeDuration = intervalToDuration({
-    start: subMilliseconds(new Date(), client.uptime),
-    end: new Date(),
-  });
-  const uptimeString = formatDuration(uptimeDuration);
-
-  const versionSentence = version
-    ? ` The current version is **${version}**, accessible on [**GitHub**](https://github.com/vermium/xyter).`
-    : "";
-  const botDescription = `This bot, developed by [**Zyner**](https://zyner.org), serves **${guildCount}** servers and has a vast user base of **${memberCount}**.${versionSentence} It has been active since the last restart, with an uptime of **${uptimeString}**.`;
-
-  const interactionEmbed = new EmbedBuilder()
-    .setDescription(botDescription)
-    .setTimestamp()
-    .setAuthor({ name: "About Xyter" })
+  const embed = new EmbedBuilder()
+    .setAuthor({
+      name: client.user?.username ?? "Xyter",
+      iconURL: client.user?.displayAvatarURL(),
+    })
+    .setDescription(
+      "A multi-purpose Discord bot by [Zyner](https://zyner.org)."
+    )
     .setColor(process.env.EMBED_COLOR_SUCCESS)
+    .addFields(fields)
     .setFooter({
       text: `Requested by ${user.username}`,
       iconURL: user.displayAvatarURL(),
-    });
+    })
+    .setTimestamp();
 
   await sendResponse(interaction, {
-    embeds: [interactionEmbed],
-    components: [buttons],
+    embeds: [embed],
+    components: [
+      new ActionRowBuilder<ButtonBuilder>().addComponents(
+        linkButton("Discord Server", "https://s.zyner.org/discord", "💬"),
+        linkButton("GitHub", "https://github.com/vermium/xyter")
+      ),
+    ],
   });
+};
+
+const field = (name: string, value: string) => ({
+  name,
+  value,
+  inline: true,
+});
+
+const linkButton = (label: string, url: string, emoji?: string) => {
+  const button = new ButtonBuilder()
+    .setLabel(label)
+    .setStyle(ButtonStyle.Link)
+    .setURL(url);
+  if (emoji) button.setEmoji(emoji);
+  return button;
+};
+
+const formatUptime = (uptimeMs: number | null) => {
+  if (!uptimeMs) return "Less than a minute";
+
+  return (
+    formatDuration(intervalToDuration({ start: 0, end: uptimeMs }), {
+      format: ["days", "hours", "minutes"],
+    }) || "Less than a minute"
+  );
 };
