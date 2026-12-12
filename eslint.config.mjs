@@ -7,9 +7,6 @@ const files = ["src/**/*.ts"];
 
 export default [
   {
-    ignores: ["src/generated/**"],
-  },
-  {
     ...js.configs.recommended,
     files,
   },

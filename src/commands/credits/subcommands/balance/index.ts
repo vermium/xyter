@@ -1,4 +1,4 @@
-import { GuildMemberCredit } from "../../../../generated/prisma/client";
+import { type GuildMemberCredit } from "../../../../db/schema";
 import {
   ChatInputCommandInteraction,
   EmbedBuilder,

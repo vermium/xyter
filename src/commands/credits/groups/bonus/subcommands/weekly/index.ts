@@ -6,7 +6,8 @@ import {
 } from "discord.js";
 import CooldownManager from "../../../../../../handlers/CooldownManager";
 import CreditsManager from "../../../../../../handlers/CreditsManager";
-import prisma from "../../../../../../handlers/prisma";
+import { db } from "../../../../../../db/client";
+import { guildCreditsSettings } from "../../../../../../db/schema";
 import generateCooldownName from "../../../../../../helpers/generateCooldownName";
 import deferReply from "../../../../../../utils/deferReply";
 import {
@@ -31,13 +32,20 @@ export const execute = async (interaction: ChatInputCommandInteraction) => {
   if (!guild) throw new GuildNotFoundError();
   if (!user) throw new UserNotFoundError();
 
-  const guildCreditsSettings = await prisma.guildCreditsSettings.upsert({
-    where: { id: guild.id },
-    update: {},
-    create: { id: guild.id },
-  });
+  const updatedAt = new Date();
+  const creditSettings = (
+    await db
+      .insert(guildCreditsSettings)
+      .values({ id: guild.id, updatedAt })
+      .onConflictDoUpdate({
+        target: guildCreditsSettings.id,
+        set: { updatedAt },
+      })
+      .returning()
+  )[0];
+  if (!creditSettings) throw new Error("Failed to load credit settings.");
 
-  const weeklyBonusAmount = guildCreditsSettings.weeklyBonusAmount;
+  const weeklyBonusAmount = creditSettings.weeklyBonusAmount;
   const userEconomy = await creditsManager.give(guild, user, weeklyBonusAmount);
 
   const embed = new EmbedBuilder()

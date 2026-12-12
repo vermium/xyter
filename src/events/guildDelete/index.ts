@@ -1,5 +1,7 @@
 import { Guild } from "discord.js";
-import prisma from "../../handlers/prisma";
+import { eq } from "drizzle-orm";
+import { db } from "../../db/client";
+import { guild as guildTable } from "../../db/schema";
 import { IEventOptions } from "../../interfaces/EventOptions";
 import logger from "../../utils/logger";
 
@@ -12,11 +14,7 @@ export const execute = async (guild: Guild) => {
 
   try {
     // Delete the Guild model
-    await prisma.guild.deleteMany({
-      where: {
-        id: guildId,
-      },
-    });
+    await db.delete(guildTable).where(eq(guildTable.id, guildId));
 
     logger.info({ guildId }, "Deleted guild and related records");
   } catch (error) {

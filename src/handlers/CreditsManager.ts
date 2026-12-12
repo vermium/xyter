@@ -1,62 +1,63 @@
-import { Prisma } from "../generated/prisma/client";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { Guild, User } from "discord.js";
+import { type Db, db } from "../db/client";
+import { ensureGuildMember } from "../db/members";
+import { guildMemberCredit } from "../db/schema";
 import logger from "../utils/logger";
-import prisma from "./prisma";
 
-type CreditClient = Pick<
-  Prisma.TransactionClient,
-  "guildMember" | "guildMemberCredit"
->;
+type BalanceChange =
+  | { kind: "keep" }
+  | { kind: "set"; value: number }
+  | { kind: "increment"; value: number }
+  | { kind: "decrement"; value: number };
 
-const creditWhere = (guildId: string, userId: string) => ({
-  guildId_userId: { guildId, userId },
-});
-
-async function ensureGuildMember(
-  db: CreditClient,
-  guildId: string,
-  userId: string,
-) {
-  await db.guildMember.upsert({
-    where: creditWhere(guildId, userId),
-    update: {},
-    create: {
-      guild: {
-        connectOrCreate: {
-          where: { id: guildId },
-          create: { id: guildId },
-        },
-      },
-      user: {
-        connectOrCreate: {
-          where: { id: userId },
-          create: { id: userId },
-        },
-      },
-    },
-  });
-}
+const creditMatch = (guildId: string, userId: string) =>
+  and(
+    eq(guildMemberCredit.guildId, guildId),
+    eq(guildMemberCredit.userId, userId),
+  );
 
 async function upsertCredit(
-  db: CreditClient,
+  database: Db,
   guildId: string,
   userId: string,
-  update: {
-    balance?: number | { increment: number } | { decrement: number };
-  },
+  change: BalanceChange,
   createBalance = 0,
 ) {
-  await ensureGuildMember(db, guildId, userId);
+  await ensureGuildMember(database, guildId, userId);
 
-  return db.guildMemberCredit.upsert({
-    where: creditWhere(guildId, userId),
-    update,
-    create: {
-      guildId,
-      userId,
-      balance: createBalance,
-    },
-  });
+  const balance =
+    change.kind === "keep"
+      ? sql`${guildMemberCredit.balance}`
+      : change.kind === "set"
+        ? change.value
+        : change.kind === "increment"
+          ? sql`${guildMemberCredit.balance} + ${change.value}`
+          : sql`${guildMemberCredit.balance} - ${change.value}`;
+
+  const rows = await database
+    .insert(guildMemberCredit)
+    .values({ guildId, userId, balance: createBalance })
+    .onConflictDoUpdate({
+      target: [guildMemberCredit.guildId, guildMemberCredit.userId],
+      set: { balance },
+    })
+    .returning();
+  const recipient = rows[0];
+
+  if (!recipient) throw new Error("No recipient available");
+
+  return recipient;
+}
+
+async function findCredit(database: Db, guildId: string, userId: string) {
+  const rows = await database
+    .select()
+    .from(guildMemberCredit)
+    .where(creditMatch(guildId, userId))
+    .limit(1);
+
+  return rows[0];
 }
 
 class CreditsManager {
@@ -79,12 +80,8 @@ class CreditsManager {
   }
 
   async balance(guild: Guild, user: User) {
-    return await prisma.$transaction(async (tx) => {
-      const recipient = await upsertCredit(tx, guild.id, user.id, {});
-
-      if (!recipient) throw new Error("No recipient available");
-
-      return recipient;
+    return await db.transaction(async (tx) => {
+      return upsertCredit(tx, guild.id, user.id, { kind: "keep" });
     });
   }
 
@@ -94,12 +91,10 @@ class CreditsManager {
         `Starting give transaction for guild: ${guild.id}, user: ${user.id}`,
       );
 
-      const recipient = await prisma.$transaction(async (tx) => {
+      const recipient = await db.transaction(async (tx) => {
         await this.validateTransaction(guild, user, amount);
 
-        const existingRecipient = await tx.guildMemberCredit.findUnique({
-          where: creditWhere(guild.id, user.id),
-        });
+        const existingRecipient = await findCredit(tx, guild.id, user.id);
 
         if (existingRecipient && existingRecipient.balance > 2147483647) {
           throw new Error(
@@ -111,7 +106,7 @@ class CreditsManager {
           tx,
           guild.id,
           user.id,
-          { balance: { increment: amount } },
+          { kind: "increment", value: amount },
           amount,
         );
       });
@@ -136,12 +131,10 @@ class CreditsManager {
         `Starting take transaction for guild: ${guild.id}, user: ${user.id}`,
       );
 
-      const recipient = await prisma.$transaction(async (tx) => {
+      const recipient = await db.transaction(async (tx) => {
         await this.validateTransaction(guild, user, amount);
 
-        const existingRecipient = await tx.guildMemberCredit.findUnique({
-          where: creditWhere(guild.id, user.id),
-        });
+        const existingRecipient = await findCredit(tx, guild.id, user.id);
 
         if (!existingRecipient || existingRecipient.balance < amount) {
           throw new Error("Insufficient credits for the transaction.");
@@ -151,7 +144,7 @@ class CreditsManager {
           tx,
           guild.id,
           user.id,
-          { balance: { decrement: amount } },
+          { kind: "decrement", value: amount },
           -amount,
         );
       });
@@ -176,10 +169,16 @@ class CreditsManager {
         `Starting set transaction for guild: ${guild.id}, user: ${user.id}`,
       );
 
-      const recipient = await prisma.$transaction(async (tx) => {
+      const recipient = await db.transaction(async (tx) => {
         await this.validateTransaction(guild, user, amount);
 
-        return upsertCredit(tx, guild.id, user.id, { balance: amount }, amount);
+        return upsertCredit(
+          tx,
+          guild.id,
+          user.id,
+          { kind: "set", value: amount },
+          amount,
+        );
       });
 
       logger.debug(
@@ -202,23 +201,18 @@ class CreditsManager {
     }
 
     try {
-      const fromTransaction = await prisma.guildMemberCredit.findFirst({
-        where: {
-          guildId: guild.id,
-          userId: fromUser.id,
-        },
-      });
+      const fromTransaction = await findCredit(db, guild.id, fromUser.id);
 
       if (!fromTransaction) {
         throw new Error("Failed to fetch the sender's transaction record.");
       }
 
-      let toTransaction = await prisma.guildMemberCredit.findUnique({
-        where: creditWhere(guild.id, toUser.id),
-      });
+      let toTransaction = await findCredit(db, guild.id, toUser.id);
 
       if (!toTransaction) {
-        toTransaction = await upsertCredit(prisma, guild.id, toUser.id, {});
+        toTransaction = await upsertCredit(db, guild.id, toUser.id, {
+          kind: "keep",
+        });
       }
 
       if (fromTransaction.balance < amount) {
@@ -235,51 +229,50 @@ class CreditsManager {
         overflowAmount = amount - adjustedAmount;
       }
 
-      await prisma.$transaction(async (tx) => {
-        await tx.guildMemberCredit.update({
-          where: creditWhere(guild.id, fromUser.id),
-          data: {
-            balance: {
-              decrement: amount,
-            },
-          },
-        });
+      await db.transaction(async (tx) => {
+        const debited = await tx
+          .update(guildMemberCredit)
+          .set({
+            balance: sql`${guildMemberCredit.balance} - ${amount}`,
+          })
+          .where(creditMatch(guild.id, fromUser.id))
+          .returning();
+
+        if (debited.length === 0) {
+          throw new Error("Failed to update the sender's credit balance.");
+        }
 
         if (adjustedAmount > 0) {
           await upsertCredit(
             tx,
             guild.id,
             toUser.id,
-            { balance: { increment: adjustedAmount } },
+            { kind: "increment", value: adjustedAmount },
             adjustedAmount,
           );
         }
 
         if (overflowAmount > 0) {
-          await tx.guildMemberCredit.update({
-            where: creditWhere(guild.id, fromUser.id),
-            data: {
-              balance: {
-                increment: overflowAmount,
-              },
-            },
-          });
+          const refunded = await tx
+            .update(guildMemberCredit)
+            .set({
+              balance: sql`${guildMemberCredit.balance} + ${overflowAmount}`,
+            })
+            .where(creditMatch(guild.id, fromUser.id))
+            .returning();
+
+          if (refunded.length === 0) {
+            throw new Error("Failed to update the sender's credit balance.");
+          }
         }
       });
 
-      const updatedFromTransaction = await prisma.guildMemberCredit.findFirst({
-        where: {
-          guildId: guild.id,
-          userId: fromUser.id,
-        },
-      });
-
-      const updatedToTransaction = await prisma.guildMemberCredit.findFirst({
-        where: {
-          guildId: guild.id,
-          userId: toUser.id,
-        },
-      });
+      const updatedFromTransaction = await findCredit(
+        db,
+        guild.id,
+        fromUser.id,
+      );
+      const updatedToTransaction = await findCredit(db, guild.id, toUser.id);
 
       if (!updatedFromTransaction) {
         throw new Error(
@@ -313,15 +306,12 @@ class CreditsManager {
   }
 
   async topUsers(guild: Guild, userAmount: number) {
-    const topUsers = await prisma.guildMemberCredit.findMany({
-      where: {
-        guildId: guild.id,
-      },
-      orderBy: {
-        balance: "desc",
-      },
-      take: userAmount,
-    });
+    const topUsers = await db
+      .select()
+      .from(guildMemberCredit)
+      .where(eq(guildMemberCredit.guildId, guild.id))
+      .orderBy(desc(guildMemberCredit.balance))
+      .limit(userAmount);
 
     // 2. Verify that there are some top users.
     if (!topUsers) throw new Error("No top users found");
@@ -331,7 +321,7 @@ class CreditsManager {
   }
 
   async upsertGuildMember(guild: Guild, user: User) {
-    await ensureGuildMember(prisma, guild.id, user.id);
+    await ensureGuildMember(db, guild.id, user.id);
   }
 }
 

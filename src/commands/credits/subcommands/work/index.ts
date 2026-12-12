@@ -7,7 +7,9 @@ import {
 } from "discord.js";
 import CooldownManager from "../../../../handlers/CooldownManager";
 import CreditsManager from "../../../../handlers/CreditsManager";
-import prisma from "../../../../handlers/prisma";
+import { eq } from "drizzle-orm";
+import { db } from "../../../../db/client";
+import { guildCreditsSettings } from "../../../../db/schema";
 import generateCooldownName from "../../../../helpers/generateCooldownName";
 import deferReply from "../../../../utils/deferReply";
 import { GuildNotFoundError } from "../../../../utils/errors";
@@ -38,13 +40,17 @@ export const execute = async (interaction: ChatInputCommandInteraction) => {
   };
 
   // Retrieve settings from the GuildSettings model
-  const guildCreditsSettings = await prisma.guildCreditsSettings.findUnique({
-    where: { id: guild.id },
-  });
+  const creditSettings = (
+    await db
+      .select()
+      .from(guildCreditsSettings)
+      .where(eq(guildCreditsSettings.id, guild.id))
+      .limit(1)
+  )[0];
 
   const baseCreditsRate = getRandomWork().creditsRate; // Get the base rate of credits earned per work action
-  const bonusChance = guildCreditsSettings?.workBonusChance || 30; // Retrieve bonus chance from guild settings or use default value
-  const penaltyChance = guildCreditsSettings?.workPenaltyChance || 10; // Retrieve penalty chance from guild settings or use default value
+  const bonusChance = creditSettings?.workBonusChance || 30; // Retrieve bonus chance from guild settings or use default value
+  const penaltyChance = creditSettings?.workPenaltyChance || 10; // Retrieve penalty chance from guild settings or use default value
   const baseCreditsEarned = chance.integer({ min: 1, max: baseCreditsRate }); // Generate a random base number of credits earned
 
   let bonusCredits = 0; // Initialize bonus credits

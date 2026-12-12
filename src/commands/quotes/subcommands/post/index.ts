@@ -6,7 +6,10 @@ import {
   SlashCommandSubcommandBuilder,
 } from "discord.js";
 import CooldownManager from "../../../../handlers/CooldownManager";
-import prisma from "../../../../handlers/prisma";
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { db } from "../../../../db/client";
+import { guildQuotesSettings, quotes } from "../../../../db/schema";
 import generateCooldownName from "../../../../helpers/generateCooldownName";
 import upsertGuildMember from "../../../../helpers/upsertGuildMember";
 import deferReply from "../../../../utils/deferReply";
@@ -52,17 +55,21 @@ export const execute = async (
   await upsertGuildMember(guild, user);
   await upsertGuildMember(guild, quoteUser);
 
-  const guildQuotesSettings = await prisma.guildQuotesSettings.findUnique({
-    where: { id: guild.id },
-  });
+  const quoteSettings = (
+    await db
+      .select()
+      .from(guildQuotesSettings)
+      .where(eq(guildQuotesSettings.id, guild.id))
+      .limit(1)
+  )[0];
 
-  if (!guildQuotesSettings) throw new Error("No configuration available.");
+  if (!quoteSettings) throw new Error("No configuration available.");
 
-  if (guildQuotesSettings.status !== true)
+  if (quoteSettings.status !== true)
     throw new Error("Quotes are disabled in this server.");
 
   const channel = await interaction.client.channels.fetch(
-    guildQuotesSettings.quoteChannelId
+    quoteSettings.quoteChannelId
   );
 
   if (!channel) throw new ChannelNotFoundError();
@@ -70,13 +77,13 @@ export const execute = async (
   if (channel.type !== ChannelType.GuildText)
     throw new Error("The channel is not a text channel.");
 
-  await prisma.quotes.create({
-    data: {
-      guildId: guild.id,
-      userId: quoteUser.id,
-      posterUserId: user.id,
-      message: quoteString,
-    },
+  await db.insert(quotes).values({
+    id: randomUUID(),
+    updatedAt: new Date(),
+    guildId: guild.id,
+    userId: quoteUser.id,
+    posterUserId: user.id,
+    message: quoteString,
   });
 
   const quoteEmbed = new EmbedBuilder()

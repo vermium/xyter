@@ -4,3 +4,4 @@
 .cspell
 .env
 node_modules
+dist

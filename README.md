@@ -44,11 +44,12 @@ Use Node 26. Point `XYTER_DATABASE_URL` at a database you can reach. When the bo
 
 ```sh
 npm ci
-npx prisma generate
-npx prisma migrate deploy
 npm run build
+npm run migrate
 npm start
 ```
+
+`npm run migrate` applies `drizzle/0000_init.sql`. If the `Guild` table is already there, that baseline is recorded as applied and the tables are left as they are.
 
 `npm run dev` compiles in watch mode and sets `XYTER_NODE_ENV=development`. In that mode the bot also registers its commands on the guild in `XYTER_DISCORD_GUILD_ID`.
 

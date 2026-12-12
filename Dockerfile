@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npx prisma generate && npm run build
+RUN npm run build
 
 # Deploy
 FROM node:26-alpine3.25 AS deploy
@@ -20,9 +20,8 @@ COPY docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 
 COPY package.json package-lock.json ./
-COPY prisma.config.ts ./
-COPY prisma ./prisma
-RUN npm ci --omit=dev && npx prisma generate
+COPY drizzle ./drizzle
+RUN npm ci --omit=dev
 
 COPY --from=build /app/dist ./dist
 

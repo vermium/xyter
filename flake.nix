@@ -16,8 +16,6 @@
           packages = with pkgs; [
             docker
             nodejs
-            # Schema engine for the Prisma CLI on NixOS. Same release as package.json.
-            prisma-engines_7
           ];
         };
       });

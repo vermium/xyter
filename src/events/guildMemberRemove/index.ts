@@ -1,5 +1,7 @@
 import { GuildMember } from "discord.js";
-import prisma from "../../handlers/prisma";
+import { and, eq } from "drizzle-orm";
+import { db } from "../../db/client";
+import { guildMember } from "../../db/schema";
 import { IEventOptions } from "../../interfaces/EventOptions";
 import logger from "../../utils/logger";
 
@@ -11,14 +13,16 @@ export const execute = async (member: GuildMember) => {
   const { user, guild } = member;
 
   try {
-    await prisma.guildMember.delete({
-      where: {
-        guildId_userId: {
-          guildId: guild.id,
-          userId: user.id,
-        },
-      },
-    });
+    const deleted = await db
+      .delete(guildMember)
+      .where(
+        and(eq(guildMember.guildId, guild.id), eq(guildMember.userId, user.id)),
+      )
+      .returning();
+
+    if (deleted.length === 0) {
+      throw new Error("Record to delete does not exist.");
+    }
   } catch (error) {
     logger.error(
       { err: error, guildId: guild.id, userId: user.id },

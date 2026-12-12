@@ -1,78 +1,98 @@
-import { UserReputation } from "../generated/prisma/client";
+import { eq, sql } from "drizzle-orm";
 import { User } from "discord.js";
-import prisma from "./prisma";
+import { db } from "../db/client";
+import { type UserReputation, user, userReputation } from "../db/schema";
 
 class ReputationManager {
-  async check(user: User) {
-    const userData = await prisma.user.upsert({
-      where: { id: user.id },
-      update: {},
-      create: {
-        id: user.id,
-        userReputation: {
-          create: {
-            positive: 0,
-            negative: 0,
-          },
-        },
-      },
-      include: {
-        userReputation: true,
-      },
-    });
+  async check(discordUser: User) {
+    return db.transaction(async (tx) => {
+      const createdUsers = await tx
+        .insert(user)
+        .values({ id: discordUser.id, updatedAt: new Date() })
+        .onConflictDoNothing({ target: user.id })
+        .returning();
 
-    const userReputation = userData.userReputation;
+      if (createdUsers.length > 0) {
+        await tx.insert(userReputation).values({
+          id: discordUser.id,
+          updatedAt: new Date(),
+          positive: 0,
+          negative: 0,
+        });
+      }
 
-    if (!userReputation) {
+      const rows = await tx
+        .select()
+        .from(userReputation)
+        .where(eq(userReputation.id, discordUser.id))
+        .limit(1);
+      const reputation = rows[0];
+
+      if (!reputation) {
+        return {
+          total: 0,
+          positive: 0,
+          negative: 0,
+        };
+      }
+
       return {
-        total: 0,
-        positive: 0,
-        negative: 0,
+        total: reputation.positive - reputation.negative,
+        positive: reputation.positive,
+        negative: reputation.negative,
       };
-    }
-
-    return {
-      total: userReputation.positive - userReputation.negative,
-      positive: userReputation.positive,
-      negative: userReputation.negative,
-    };
+    });
   }
 
-  async repute(user: User, type: "positive" | "negative") {
-    let userReputation: UserReputation | null = null;
+  async repute(discordUser: User, type: "positive" | "negative") {
+    let reputation: UserReputation | null = null;
 
     if (type === "positive") {
-      userReputation = await prisma.userReputation.upsert({
-        where: { id: user.id },
-        update: { positive: { increment: 1 } },
-        create: {
+      await db
+        .insert(user)
+        .values({ id: discordUser.id, updatedAt: new Date() })
+        .onConflictDoNothing({ target: user.id });
+
+      const rows = await db
+        .insert(userReputation)
+        .values({
+          id: discordUser.id,
+          updatedAt: new Date(),
           positive: 1,
           negative: 0,
-          user: {
-            connectOrCreate: {
-              where: {
-                id: user.id,
-              },
-              create: { id: user.id },
-            },
+        })
+        .onConflictDoUpdate({
+          target: userReputation.id,
+          set: {
+            positive: sql`${userReputation.positive} + 1`,
+            updatedAt: new Date(),
           },
-        },
-      });
+        })
+        .returning();
+      reputation = rows[0] ?? null;
     }
 
     if (type === "negative") {
-      userReputation = await prisma.userReputation.upsert({
-        where: { id: user.id },
-        update: { negative: { increment: 1 } },
-        create: {
+      const rows = await db
+        .insert(userReputation)
+        .values({
+          id: discordUser.id,
+          updatedAt: new Date(),
           positive: 0,
           negative: 1,
-          user: { connect: { id: user.id } },
-        },
-      });
+        })
+        .onConflictDoUpdate({
+          target: userReputation.id,
+          set: {
+            negative: sql`${userReputation.negative} + 1`,
+            updatedAt: new Date(),
+          },
+        })
+        .returning();
+      reputation = rows[0] ?? null;
     }
 
-    return userReputation;
+    return reputation;
   }
 }
 

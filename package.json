@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "tsc --watch & XYTER_NODE_ENV=development nodemon dist",
     "build": "tsc -p .",
-    "prisma:generate": "prisma generate",
+    "migrate": "node dist/db/migrate.js",
     "start": "node dist",
-    "start:migrate:prod": "prisma migrate deploy && npm run start",
+    "start:migrate:prod": "node dist/db/migrate.js && npm run start",
     "prettier-format": "prettier 'src/**/*.ts' --write",
     "lint": "eslint src"
   },
@@ -30,23 +30,24 @@
     "email": "vermium@zyner.org"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "7.10.1",
-    "@prisma/client": "7.10.1",
     "axios": "^1.22.0",
     "chance": "^1.1.13",
     "date-fns": "^4.4.0",
     "discord.js": "^14.28.1",
     "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
     "node-schedule": "^2.1.2",
-    "pino": "^10.4.0",
-    "prisma": "7.10.1"
+    "pg": "^8.23.1",
+    "pino": "^10.4.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/chance": "^1.1.8",
     "@types/node-schedule": "^2.1.8",
+    "@types/pg": "^8.23.1",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-no-loops": "0.4.0",

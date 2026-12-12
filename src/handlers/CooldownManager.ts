@@ -1,7 +1,9 @@
-import { Cooldown } from "../generated/prisma/client";
+import { randomUUID } from "node:crypto";
+import { and, eq, isNull } from "drizzle-orm";
 import { Guild, User } from "discord.js";
+import { db } from "../db/client";
+import { type Cooldown, cooldown } from "../db/schema";
 import logger from "../utils/logger";
-import prisma from "./prisma";
 
 class CooldownManager {
   async setCooldown(
@@ -10,13 +12,6 @@ class CooldownManager {
     user: User | null,
     expiresAt: Date,
   ): Promise<void> {
-    const data = {
-      cooldownItem,
-      expiresAt,
-      guild: guild ? { connect: { id: guild.id } } : undefined,
-      user: user ? { connect: { id: user.id } } : undefined,
-    };
-
     const existingCooldown = await this.checkCooldown(
       cooldownItem,
       guild,
@@ -24,16 +19,19 @@ class CooldownManager {
     );
 
     if (existingCooldown) {
-      await prisma.cooldown.update({
-        where: {
-          id: existingCooldown.id,
-        },
-        data: {
-          expiresAt,
-        },
-      });
+      await db
+        .update(cooldown)
+        .set({ expiresAt, updatedAt: new Date() })
+        .where(eq(cooldown.id, existingCooldown.id));
     } else {
-      await prisma.cooldown.create({ data });
+      await db.insert(cooldown).values({
+        id: randomUUID(),
+        updatedAt: new Date(),
+        cooldownItem,
+        expiresAt,
+        guildId: guild ? guild.id : null,
+        userId: user ? user.id : null,
+      });
     }
 
     if (guild && user) {
@@ -54,12 +52,17 @@ class CooldownManager {
     user: User | null,
   ): Promise<Cooldown | null> {
     const start = Date.now();
-    const where = {
-      cooldownItem,
-      guild: guild ? { id: guild.id } : null,
-      user: user ? { id: user.id } : null,
-    };
-    const cooldown = await prisma.cooldown.findFirst({ where });
+    const rows = await db
+      .select()
+      .from(cooldown)
+      .where(
+        and(
+          eq(cooldown.cooldownItem, cooldownItem),
+          guild ? eq(cooldown.guildId, guild.id) : isNull(cooldown.guildId),
+          user ? eq(cooldown.userId, user.id) : isNull(cooldown.userId),
+        ),
+      )
+      .limit(1);
     const duration = Date.now() - start;
 
     if (guild && user) {
@@ -79,7 +82,7 @@ class CooldownManager {
       );
     }
 
-    return cooldown;
+    return rows[0] ?? null;
   }
 
   async checkCooldowns(

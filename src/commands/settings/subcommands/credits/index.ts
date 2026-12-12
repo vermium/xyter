@@ -4,7 +4,9 @@ import {
   PermissionsBitField,
   SlashCommandSubcommandBuilder,
 } from "discord.js";
-import prisma from "../../../../handlers/prisma";
+import { eq } from "drizzle-orm";
+import { db } from "../../../../db/client";
+import { guildCreditsSettings, guildSettings } from "../../../../db/schema";
 import checkPermission from "../../../../utils/checkPermission";
 import deferReply from "../../../../utils/deferReply";
 import { GuildNotFoundError } from "../../../../utils/errors";
@@ -42,29 +44,50 @@ export const execute = async (interaction: ChatInputCommandInteraction) => {
   const workBonusChance = options.getNumber("work-bonus-chance", true);
   const workPenaltyChance = options.getNumber("work-penalty-chance", true);
 
-  const upsertGuildCreditsSettings = await prisma.guildCreditsSettings.upsert({
-    where: {
-      id: guild.id,
-    },
-    update: {
-      workBonusChance,
-      workPenaltyChance,
-    },
-    create: {
-      id: guild.id,
-      workBonusChance,
-      workPenaltyChance,
-      guildSettings: {
-        connectOrCreate: {
-          where: {
-            id: guild.id,
-          },
-          create: {
-            id: guild.id,
-          },
-        },
-      },
-    },
+  const updatedAt = new Date();
+  const upsertGuildCreditsSettings = await db.transaction(async (tx) => {
+    const existing = await tx
+      .select({ id: guildCreditsSettings.id })
+      .from(guildCreditsSettings)
+      .where(eq(guildCreditsSettings.id, guild.id))
+      .limit(1);
+
+    if (existing.length > 0) {
+      const rows = await tx
+        .update(guildCreditsSettings)
+        .set({ workBonusChance, workPenaltyChance, updatedAt })
+        .where(eq(guildCreditsSettings.id, guild.id))
+        .returning();
+      const row = rows[0];
+      if (!row) throw new Error("Failed to update credit settings.");
+      return row;
+    }
+
+    const rows = await tx
+      .insert(guildCreditsSettings)
+      .values({
+        id: guild.id,
+        workBonusChance,
+        workPenaltyChance,
+        updatedAt,
+      })
+      .returning();
+    const row = rows[0];
+    if (!row) throw new Error("Failed to create credit settings.");
+
+    await tx
+      .insert(guildSettings)
+      .values({
+        id: guild.id,
+        updatedAt,
+        guildCreditsSettingsId: guild.id,
+      })
+      .onConflictDoUpdate({
+        target: guildSettings.id,
+        set: { guildCreditsSettingsId: guild.id, updatedAt },
+      });
+
+    return row;
   });
 
   const embedSuccess = new EmbedBuilder()
