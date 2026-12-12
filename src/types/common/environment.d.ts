@@ -7,8 +7,6 @@ declare global {
       DISCORD_CLIENT_ID: Snowflake;
       DISCORD_GUILD_ID: Snowflake;
       DEVELOPMENT_MODE: string;
-      ENCRYPTION_ALGORITHM: string;
-      ENCRYPTION_SECRET: string;
       EMBED_COLOR_SUCCESS: ColorResolvable;
       EMBED_COLOR_WAIT: ColorResolvable;
       EMBED_COLOR_ERROR: ColorResolvable;

@@ -17,7 +17,6 @@ model Guild {
   guildSettings        GuildSettings?
   guildCreditsSettings GuildCreditsSettings?
   guildQuotesSettings  GuildQuotesSettings?
-  apiCredentials       ApiCredentials[]
   cooldowns            Cooldown[]
   Quotes               Quotes[]
 }
@@ -27,7 +26,6 @@ model User {
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
   guildMembers   GuildMember[]
-  apiCredentials ApiCredentials[]
   cooldowns      Cooldown[]
 
   userReputation UserReputation?
@@ -45,7 +43,6 @@ model GuildMember {
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   guildMemberCredit GuildMemberCredit?
-  apiCredentials    ApiCredentials[]
   cooldowns         Cooldown[]
 
   @@unique([guildId, userId])
@@ -138,26 +135,6 @@ model Quotes {
 
   posterUserId String
   posterUser   User   @relation(fields: [posterUserId], references: [id], name: "PostedQuotes")
-}
-
-model ApiCredentials {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  guild   Guild?  @relation(fields: [guildId], references: [id], onDelete: Cascade)
-  guildId String?
-
-  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId String?
-
-  guildMember GuildMember? @relation(fields: [guildId, userId], references: [guildId, userId], onDelete: Cascade)
-
-  apiName     String
-  credentials Json
-
-  @@unique([guildId, apiName])
-  @@unique([userId, apiName])
 }
 
 model Cooldown {

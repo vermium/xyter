@@ -8,7 +8,6 @@ import * as credits from "./groups/credits";
 const subcommandGroupHandlers: SubcommandGroupHandlers = {
   credits: {
     give: credits.subcommands.give.execute,
-    giveaway: credits.subcommands.giveaway.execute,
     set: credits.subcommands.set.execute,
     take: credits.subcommands.take.execute,
     transfer: credits.subcommands.transfer.execute,

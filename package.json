@@ -14,9 +14,7 @@
   },
   "keywords": [
     "Zyner",
-    "xyter",
-    "controlpanel",
-    "controlpanel.gg"
+    "xyter"
   ],
   "repository": {
     "type": "git",
@@ -40,13 +38,11 @@
     "dotenv": "^16.0.3",
     "node-schedule": "^2.1.0",
     "pino": "^10.4.0",
-    "prisma": "6.4.1",
-    "uuid": "^11.0.3"
+    "prisma": "6.4.1"
   },
   "devDependencies": {
     "@types/chance": "1.1.6",
     "@types/node-schedule": "2.1.7",
-    "@types/uuid": "^10.0.0",
     "@typescript-eslint/eslint-plugin": "^8.18.0",
     "@typescript-eslint/parser": "^8.18.0",
     "eslint": "^9.16.0",
