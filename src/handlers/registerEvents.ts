@@ -17,7 +17,10 @@ export default async (client: Client) => {
           try {
             await event.execute(...args);
           } catch (error) {
-            logger.error(`Error occurred in event '${name}':`, error);
+            logger.error(
+              { err: error, eventName: name },
+              `Error occurred in event '${name}'`,
+            );
           }
         };
 
@@ -32,17 +35,16 @@ export default async (client: Client) => {
             throw new Error(`Unknown event type: ${event.options.type}`);
         }
 
-        logger.debug({
-          eventName: name,
-          type: event.options.type,
-          message: `Listening to event '${name}'`,
-        });
+        logger.debug(
+          { eventName: name, type: event.options.type },
+          `Listening to event '${name}'`,
+        );
 
         return event;
       } catch (error) {
         logger.error(
-          `Error occurred while registering event '${name}':`,
-          error
+          { err: error, eventName: name },
+          `Error occurred while registering event '${name}'`,
         );
       }
     };
@@ -53,6 +55,6 @@ export default async (client: Client) => {
       message: "Successfully listening to all events!",
     });
   } catch (error) {
-    logger.error("Error occurred during event registration:", error);
+    logger.error({ err: error }, "Error occurred during event registration");
   }
 };

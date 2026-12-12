@@ -15,7 +15,7 @@ const creditWhere = (guildId: string, userId: string) => ({
 async function ensureGuildMember(
   db: CreditClient,
   guildId: string,
-  userId: string
+  userId: string,
 ) {
   await db.guildMember.upsert({
     where: creditWhere(guildId, userId),
@@ -44,7 +44,7 @@ async function upsertCredit(
   update: {
     balance?: number | { increment: number } | { decrement: number };
   },
-  createBalance = 0
+  createBalance = 0,
 ) {
   await ensureGuildMember(db, guildId, userId);
 
@@ -91,7 +91,7 @@ class CreditsManager {
   async give(guild: Guild, user: User, amount: number) {
     try {
       logger.debug(
-        `Starting give transaction for guild: ${guild.id}, user: ${user.id}`
+        `Starting give transaction for guild: ${guild.id}, user: ${user.id}`,
       );
 
       const recipient = await prisma.$transaction(async (tx) => {
@@ -103,7 +103,7 @@ class CreditsManager {
 
         if (existingRecipient && existingRecipient.balance > 2147483647) {
           throw new Error(
-            "Oops! That's more credits than the user can have. The maximum allowed is 2,147,483,647."
+            "Oops! That's more credits than the user can have. The maximum allowed is 2,147,483,647.",
           );
         }
 
@@ -112,17 +112,20 @@ class CreditsManager {
           guild.id,
           user.id,
           { balance: { increment: amount } },
-          amount
+          amount,
         );
       });
 
       logger.debug(
-        `Give transaction completed for guild: ${guild.id}, user: ${user.id}`
+        `Give transaction completed for guild: ${guild.id}, user: ${user.id}`,
       );
 
       return recipient;
     } catch (error) {
-      logger.error(`Error in give transaction for user: ${user.id}`, error);
+      logger.error(
+        { err: error, guildId: guild.id, userId: user.id },
+        "Error in give transaction",
+      );
       throw error;
     }
   }
@@ -130,7 +133,7 @@ class CreditsManager {
   async take(guild: Guild, user: User, amount: number) {
     try {
       logger.debug(
-        `Starting take transaction for guild: ${guild.id}, user: ${user.id}`
+        `Starting take transaction for guild: ${guild.id}, user: ${user.id}`,
       );
 
       const recipient = await prisma.$transaction(async (tx) => {
@@ -149,17 +152,20 @@ class CreditsManager {
           guild.id,
           user.id,
           { balance: { decrement: amount } },
-          -amount
+          -amount,
         );
       });
 
       logger.debug(
-        `Take transaction completed for guild: ${guild.id}, user: ${user.id}`
+        `Take transaction completed for guild: ${guild.id}, user: ${user.id}`,
       );
 
       return recipient;
     } catch (error) {
-      logger.error(`Error in take transaction for user: ${user.id}`, error);
+      logger.error(
+        { err: error, guildId: guild.id, userId: user.id },
+        "Error in take transaction",
+      );
       throw error;
     }
   }
@@ -167,28 +173,25 @@ class CreditsManager {
   async set(guild: Guild, user: User, amount: number) {
     try {
       logger.debug(
-        `Starting set transaction for guild: ${guild.id}, user: ${user.id}`
+        `Starting set transaction for guild: ${guild.id}, user: ${user.id}`,
       );
 
       const recipient = await prisma.$transaction(async (tx) => {
         await this.validateTransaction(guild, user, amount);
 
-        return upsertCredit(
-          tx,
-          guild.id,
-          user.id,
-          { balance: amount },
-          amount
-        );
+        return upsertCredit(tx, guild.id, user.id, { balance: amount }, amount);
       });
 
       logger.debug(
-        `Set transaction completed for guild: ${guild.id}, user: ${user.id}`
+        `Set transaction completed for guild: ${guild.id}, user: ${user.id}`,
       );
 
       return recipient;
     } catch (error) {
-      logger.error(`Error in set transaction for user: ${user.id}`, error);
+      logger.error(
+        { err: error, guildId: guild.id, userId: user.id },
+        "Error in set transaction",
+      );
       throw error;
     }
   }
@@ -248,7 +251,7 @@ class CreditsManager {
             guild.id,
             toUser.id,
             { balance: { increment: adjustedAmount } },
-            adjustedAmount
+            adjustedAmount,
           );
         }
 
@@ -280,13 +283,13 @@ class CreditsManager {
 
       if (!updatedFromTransaction) {
         throw new Error(
-          "Failed to fetch the updated sender's transaction record."
+          "Failed to fetch the updated sender's transaction record.",
         );
       }
 
       if (!updatedToTransaction) {
         throw new Error(
-          "Failed to fetch the updated recipient's transaction record."
+          "Failed to fetch the updated recipient's transaction record.",
         );
       }
 
@@ -297,7 +300,13 @@ class CreditsManager {
       };
     } catch (error: any) {
       logger.error(
-        `Error in transaction for guild: ${guild.id}, sender: ${fromUser.id}, recipient: ${toUser.id}: ${error.message}`
+        {
+          err: error,
+          guildId: guild.id,
+          senderId: fromUser.id,
+          recipientId: toUser.id,
+        },
+        "Error in transfer transaction",
       );
       throw error;
     }

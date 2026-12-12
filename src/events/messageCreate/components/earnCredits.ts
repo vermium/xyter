@@ -19,8 +19,13 @@ export default async (message: Message) => {
   }
 
   if (await isUserOnCooldown(guild, author)) {
-    logger.verbose(
-      `User "${author.username}" is on cooldown for "${cooldownName}" in guild "${guild.name}"`
+    logger.debug(
+      {
+        cooldownItem: cooldownName,
+        guildId: guild.id,
+        userId: author.id,
+      },
+      "User is on cooldown",
     );
     return;
   }
@@ -61,9 +66,8 @@ export default async (message: Message) => {
       });
   } catch (error: unknown) {
     logger.error(
-      `Failed to give credits to user ${author.username} in guild ${
-        guild.name
-      } when sending a message: ${String(error)}`
+      { err: error, guildId: guild.id, userId: author.id },
+      "Failed to give credits when sending a message",
     );
   }
 };
@@ -72,7 +76,7 @@ function isMessageValid(
   guild: Guild,
   author: User,
   channel: Channel,
-  content: string
+  content: string,
 ): boolean {
   return (
     guild &&
@@ -87,7 +91,7 @@ async function isUserOnCooldown(guild: Guild, author: User): Promise<boolean> {
   const cooldownActive = await cooldownManager.checkCooldown(
     cooldownName,
     guild,
-    author
+    author,
   );
 
   if (!cooldownActive) return false;
@@ -100,6 +104,6 @@ async function setCooldown(guild: Guild, user: User) {
     cooldownName,
     guild,
     user,
-    addSeconds(new Date(), 5)
+    addSeconds(new Date(), 5),
   );
 }

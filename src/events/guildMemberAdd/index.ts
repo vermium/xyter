@@ -10,11 +10,15 @@ export const options: IEventOptions = {
 export const execute = async (member: GuildMember) => {
   const { user, guild } = member;
 
-  logger.info({
-    message: `User: ${user.tag} (${user.id}) joined guild: ${guild.name} (${guild.id})`,
-    guild,
-    user,
-  });
+  logger.info(
+    {
+      guildId: guild.id,
+      guildName: guild.name,
+      userId: user.id,
+      userTag: user.tag,
+    },
+    "User joined guild",
+  );
 
   await handleGuildMemberJoin(guild, user);
 };

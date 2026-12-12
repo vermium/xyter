@@ -7,15 +7,11 @@ export default async (filePath: string) => {
 
   try {
     const result = await fs.readdir(directoryPath);
-    logger.debug({
-      message: `Checked directory ${filePath}`,
-      directoryPath,
-      result,
-    });
+    logger.debug({ directoryPath, result }, `Checked directory ${filePath}`);
     return result;
   } catch (error) {
     const errorMessage = `Error checking directory ${filePath}: ${error}`;
-    logger.error({ message: errorMessage, error, directoryPath });
+    logger.error({ err: error, directoryPath }, errorMessage);
     throw new Error(errorMessage);
   }
 };

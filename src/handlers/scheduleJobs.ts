@@ -16,15 +16,16 @@ export default async (client: Client) => {
       jobProfiler.done({
         message: `Successfully executed job '${jobName}'`,
         level: "debug",
-        job,
+        schedule: job.options.schedule,
         jobName,
       });
     } catch (error) {
       jobProfiler.done({
         message: `Failed executing job '${jobName}'`,
-        level: "debug",
-        job,
+        level: "error",
+        schedule: job.options.schedule,
         jobName,
+        error,
       });
     }
   };
@@ -47,11 +48,7 @@ export default async (client: Client) => {
         });
       }
     } catch (error) {
-      logger.warn({
-        jobName,
-        message: `Failed to schedule job ${jobName}`,
-        error,
-      });
+      logger.warn({ jobName, err: error }, `Failed to schedule job ${jobName}`);
     }
   };
 

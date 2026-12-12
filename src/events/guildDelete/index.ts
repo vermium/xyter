@@ -18,9 +18,9 @@ export const execute = async (guild: Guild) => {
       },
     });
 
-    logger.info(`Deleted guild and related records with ID: ${guildId}`);
+    logger.info({ guildId }, "Deleted guild and related records");
   } catch (error) {
-    logger.error(`Error executing guild deletion: ${error}`);
+    logger.error({ err: error, guildId }, "Error executing guild deletion");
     // Handle the error appropriately (e.g., logging, sending an error message, etc.)
   }
 };

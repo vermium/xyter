@@ -11,30 +11,24 @@ prisma.$use(async (params, next) => {
     const after = Date.now();
     const duration = after - before;
 
-    logger.debug({
-      message: `Query ${params.model}.${params.action} took ${duration}ms`,
-      duration,
-      model: params.model,
-      action: params.action,
-    });
+    logger.debug(
+      { duration, model: params.model, action: params.action },
+      `Query ${params.model}.${params.action} took ${duration}ms`,
+    );
 
     if (duration > LATENCY_THRESHOLD) {
-      logger.warn({
-        message: `High latency query: ${params.model}.${params.action}`,
-        duration,
-        model: params.model,
-        action: params.action,
-      });
+      logger.warn(
+        { duration, model: params.model, action: params.action },
+        `High latency query: ${params.model}.${params.action}`,
+      );
     }
 
     return result;
   } catch (error) {
-    logger.error({
-      message: `Error executing query ${params.model}.${params.action}`,
-      error,
-      model: params.model,
-      action: params.action,
-    });
+    logger.error(
+      { err: error, model: params.model, action: params.action },
+      `Error executing query ${params.model}.${params.action}`,
+    );
 
     throw error;
   }

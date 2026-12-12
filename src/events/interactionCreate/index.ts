@@ -27,22 +27,25 @@ export async function execute(interaction: BaseInteraction) {
   }
 
   function logInteraction() {
-    logger.verbose({
-      message: `New interaction created: ${interaction.id} by: ${user.tag} (${user.id})`,
-      interactionId: interaction.id,
-      userId: user.id,
-      guildId: guild?.id,
-    });
+    logger.debug(
+      {
+        interactionId: interaction.id,
+        userId: user.id,
+        guildId: guild?.id,
+      },
+      `New interaction created: ${interaction.id} by: ${user.tag} (${user.id})`,
+    );
   }
 
   function logError(errorMessage: string) {
-    logger.error({
-      message: errorMessage,
-      error: new Error(errorMessage),
-      interactionId: interaction.id,
-      userId: user.id,
-      guildId: guild?.id,
-    });
+    logger.error(
+      {
+        interactionId: interaction.id,
+        userId: user.id,
+        guildId: guild?.id,
+      },
+      errorMessage,
+    );
     throw new Error(errorMessage);
   }
 }

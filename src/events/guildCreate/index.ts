@@ -12,7 +12,10 @@ export const execute = async (guild: Guild) => {
     const { user } = await guild.fetchOwner();
     await upsertGuildMember(guild, user);
   } catch (error) {
-    logger.error(`Error executing guild member fetch: ${error}`);
+    logger.error(
+      { err: error, guildId: guild.id },
+      "Error executing guild member fetch",
+    );
     // Handle the error appropriately (e.g., sending an error message, etc.)
   }
 };

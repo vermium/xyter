@@ -22,6 +22,6 @@ import logger from "./utils/logger";
 
     await client.login(process.env.DISCORD_TOKEN);
   } catch (error) {
-    logger.error("An error occurred in the main process:", error);
+    logger.error({ err: error }, "An error occurred in the main process");
   }
 })();
