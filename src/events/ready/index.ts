@@ -4,7 +4,6 @@ import registerCommands from "../../handlers/registerCommands";
 import updatePresence from "../../handlers/updatePresence";
 import { IEventOptions } from "../../interfaces/EventOptions";
 import logger from "../../utils/logger";
-import importOldData from "./importOldData";
 
 export const options: IEventOptions = {
   type: "once",
@@ -20,8 +19,4 @@ export const execute = async (client: Client) => {
 
   updatePresence(client);
   await registerCommands(client);
-
-  if (process.env.IMPORT_DATA_FROM_V1 === "true") {
-    await importOldData(client);
-  }
 };

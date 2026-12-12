@@ -3,7 +3,6 @@ import { ColorResolvable, Snowflake } from "discord.js";
 declare global {
   namespace NodeJS {
     interface ProcessEnv {
-      MONGO_URL: string;
       DISCORD_TOKEN: string;
       DISCORD_CLIENT_ID: Snowflake;
       DISCORD_GUILD_ID: Snowflake;

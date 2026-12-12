@@ -179,9 +179,3 @@ model Cooldown {
   @@index([cooldownItem, userId], name: "cooldownItem_userId_idx")
   @@index([cooldownItem, guildId, userId], name: "cooldownItem_guildId_userId_idx")
 }
-
-model ImportOldData {
-  id              String  @unique
-  done            Boolean @default(false)
-  beforeMessageId String?
-}
