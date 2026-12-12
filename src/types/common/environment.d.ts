@@ -16,6 +16,7 @@ declare global {
       EMBED_FOOTER_TEXT: string;
       EMBED_FOOTER_ICON: string;
       LOG_LEVEL: string;
+      XYTER_VERSION?: string;
       REPUTATION_TIMEOUT: string;
       BOT_HOSTER_NAME: string;
       BOT_HOSTER_URL: string;

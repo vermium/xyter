@@ -28,7 +28,7 @@ export const execute = async (interaction: CommandInteraction) => {
     (a, g) => a + g.memberCount,
     0
   );
-  const version = process.env.npm_package_version;
+  const version = process.env.XYTER_VERSION;
 
   const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
@@ -49,7 +49,10 @@ export const execute = async (interaction: CommandInteraction) => {
   });
   const uptimeString = formatDuration(uptimeDuration);
 
-  const botDescription = `This bot, developed by [**Zyner**](https://zyner.org), serves **${guildCount}** servers and has a vast user base of **${memberCount}**. The current version is **${version}**, accessible on [**Zyner Git**](https://git.zyner.org/zyner/xyter/bot). It has been active since the last restart, with an uptime of **${uptimeString}**.`;
+  const versionSentence = version
+    ? ` The current version is **${version}**, accessible on [**Zyner Git**](https://git.zyner.org/zyner/xyter/bot).`
+    : "";
+  const botDescription = `This bot, developed by [**Zyner**](https://zyner.org), serves **${guildCount}** servers and has a vast user base of **${memberCount}**.${versionSentence} It has been active since the last restart, with an uptime of **${uptimeString}**.`;
 
   const interactionEmbed = new EmbedBuilder()
     .setDescription(botDescription)

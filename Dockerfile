@@ -21,6 +21,9 @@ WORKDIR /app
 
 ENV NODE_ENV production
 
+ARG XYTER_VERSION
+ENV XYTER_VERSION=$XYTER_VERSION
+
 # Add mysql precheck
 RUN apk add --no-cache mysql-client
 COPY docker-entrypoint.sh /docker-entrypoint.sh
