@@ -33,6 +33,6 @@ services:
       - ./pg:/var/lib/postgresql/data
     environment:
       TZ: ${XYTER_TZ}
-      POSTGRES_USER: ${XYTER_POSTGRES_USER}
-      POSTGRES_PASSWORD: ${XYTER_POSTGRES_PASSWORD}
-      POSTGRES_DB: ${XYTER_POSTGRES_DATABASE}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
