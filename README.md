@@ -19,8 +19,6 @@
   •
   <a href="#installation">Installation</a>
   •
-  <a href="https://s.zyner.org/xyter-docs">Documentation</a>
-  •
   <a href="#join-the-community">Community</a>
   •
   <a href="#license">License</a>
@@ -40,17 +38,15 @@ Xyter is a privacy-focused bot - by making a lot of features opt-in and can easi
 - Moderation (currently only includes a prune command, this is because we don't want to implement more damaging commands yet until we have a better solution for permissions)
 - Reputation (allows users to give each other a reputation anonymously, this is global which means all users will have their reputation shown across all server the bot instance is connected to)
 
-**Additionally, other [commands](https://xyter.zyner.org/docs/commands) can easily be found on our documentation site.**
-
 # Installation
 
 **The following platforms are officially supported:**
 
-- [Docker](https://xyter.zyner.org/docs/flavors/on-premise/docker)
-- [Node](https://xyter.zyner.org/docs/flavors/on-premise/node)
-- [Pterodactyl](https://xyter.zyner.org/docs/flavors/on-premise/pterodactyl)
+- Docker
+- Node
+- Pterodactyl
 
-If after reading the guide you are still experiencing issues, feel free to join the
+If you are still experiencing issues, feel free to join the
 [Official Discord Server](https://go.zyner.org/discord) and ask in the **#support** channel for help.
 
 # Join the community!
