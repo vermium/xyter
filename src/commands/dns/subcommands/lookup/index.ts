@@ -5,14 +5,17 @@ import {
   SlashCommandSubcommandBuilder,
 } from "discord.js";
 import { lookup as geoLookup } from "geoip-lite";
+import maxmind, { AsnResponse, Reader } from "maxmind";
 import dns from "node:dns/promises";
 import { default as CooldownManager } from "../../../../handlers/CooldownManager";
 import generateCooldownName from "../../../../helpers/generateCooldownName";
 import deferReply from "../../../../utils/deferReply";
+import logger from "../../../../utils/logger";
 import sendResponse from "../../../../utils/sendResponse";
 
 const cooldownManager = new CooldownManager();
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+let asnReader: Promise<Reader<AsnResponse>> | undefined;
 
 export const builder = (
   command: SlashCommandSubcommandBuilder
@@ -38,7 +41,10 @@ export const execute = async (
 
   try {
     const { address } = await dns.lookup(query);
-    const hostname = await resolveHostname(query, address);
+    const [hostname, asn] = await Promise.all([
+      resolveHostname(query, address),
+      lookupAsn(address),
+    ]);
     const geo = geoLookup(address);
     const location = coordinates(geo?.ll);
     const located = Boolean(
@@ -47,6 +53,7 @@ export const execute = async (
 
     const fields = [field("IP", literal(address))];
     if (hostname) fields.push(field("Hostname", literal(hostname)));
+    if (asn) fields.push(field("ASN", literal(asn)));
     if (geo?.city) fields.push(field("City", geo.city));
     if (geo?.region) {
       fields.push(field("Region", placeName(geo.country, geo.region)));
@@ -70,7 +77,7 @@ export const execute = async (
           .setColor(process.env.EMBED_COLOR_SUCCESS)
           .addFields(fields)
           .setFooter({
-            text: `Requested by ${user.username}`,
+            text: `Requested by ${user.username} · GeoLite2 by MaxMind`,
             iconURL: user.displayAvatarURL(),
           })
           .setTimestamp(),
@@ -102,6 +109,40 @@ const field = (name: string, value: string) => ({
 
 // Discord reads :100: inside an IPv6 address as an emoji shortcode.
 const literal = (value: string) => `\`${value.replace(/`/g, "")}\``;
+
+const openAsnReader = async () => {
+  // tsc rewrites import() to require(), and geolite2-redist is ESM-only.
+  const loadGeolite = new Function(
+    "return import('geolite2-redist')"
+  ) as () => Promise<typeof import("geolite2-redist")>;
+  const { GeoIpDbName, open } = await loadGeolite();
+  return open(GeoIpDbName.ASN, (dbPath: string) =>
+    maxmind.open<AsnResponse>(dbPath)
+  );
+};
+
+const asnDatabase = () => {
+  asnReader ??= openAsnReader().catch((error: unknown) => {
+    asnReader = undefined;
+    throw error;
+  });
+
+  return asnReader;
+};
+
+const lookupAsn = async (address: string) => {
+  try {
+    const record = (await asnDatabase()).get(address);
+    if (!record?.autonomous_system_number) return;
+
+    const organization = record.autonomous_system_organization?.trim();
+    return organization
+      ? `AS${record.autonomous_system_number} ${organization}`
+      : `AS${record.autonomous_system_number}`;
+  } catch (error: unknown) {
+    logger.error("ASN lookup failed:", error);
+  }
+};
 
 const resolveHostname = async (query: string, address: string) => {
   try {
