@@ -1,18 +1,20 @@
+import axios from "axios";
 import { addSeconds } from "date-fns";
 import {
   ChatInputCommandInteraction,
   EmbedBuilder,
   SlashCommandSubcommandBuilder,
 } from "discord.js";
-import { lookup as geoLookup } from "geoip-lite";
-import dns from "node:dns/promises";
+import dns from "node:dns";
+import { promisify } from "util";
 import { default as CooldownManager } from "../../../../handlers/CooldownManager";
 import generateCooldownName from "../../../../helpers/generateCooldownName";
 import deferReply from "../../../../utils/deferReply";
 import sendResponse from "../../../../utils/sendResponse";
 
 const cooldownManager = new CooldownManager();
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+
+const dnsLookup = promisify(dns.lookup);
 
 export const builder = (
   command: SlashCommandSubcommandBuilder
@@ -37,43 +39,35 @@ export const execute = async (
   const query = options.getString("query", true);
 
   try {
-    const { address } = await dns.lookup(query);
-    const hostname = await resolveHostname(query, address);
-    const geo = geoLookup(address);
-    const location = coordinates(geo?.ll);
-    const located = Boolean(
-      geo?.city || geo?.region || geo?.country || geo?.timezone || location
-    );
+    const { address } = await dnsLookup(query);
 
-    const fields = [field("IP", address)];
-    if (hostname) fields.push(field("Hostname", hostname));
-    if (geo?.city) fields.push(field("City", geo.city));
-    if (geo?.region) {
-      fields.push(field("Region", placeName(geo.country, geo.region)));
-    }
-    if (geo?.country) fields.push(field("Country", placeName(geo.country)));
-    if (location) fields.push(field("Location", location));
-    if (geo?.timezone) fields.push(field("Timezone", geo.timezone));
-    if (located && geo?.area) {
-      fields.push(field("Accuracy", `${geo.area.toLocaleString("en-US")} km`));
-    }
+    const { data } = await axios.get(`https://ipinfo.io/${address}`);
 
     await sendResponse(interaction, {
       embeds: [
         new EmbedBuilder()
-          .setAuthor({ name: "DNS lookup" })
-          .setDescription(
-            located
-              ? null
-              : "No public location for this address. It may be private or missing from the local database."
-          )
+          .setAuthor({
+            name: `Powered using IPinfo.io`,
+            url: "https://ipinfo.io",
+            iconURL: "https://ipinfo.io/static/favicon-96x96.png?v3",
+          })
           .setColor(process.env.EMBED_COLOR_SUCCESS)
-          .addFields(fields)
           .setFooter({
             text: `Requested by ${user.username}`,
             iconURL: user.displayAvatarURL(),
           })
-          .setTimestamp(),
+          .setTimestamp().setDescription(`
+            **IP**: ${data.ip}
+            **Hostname**: ${data.hostname}
+            **Organization**: ${data.org}
+            **Anycast**: ${data.anycast ? "Yes" : "No"}
+            **City**: ${data.city}
+            **Region**: ${data.region}
+            **Country**: ${data.country}
+            **Location**: ${data.loc}
+            **Postal**: ${data.postal}
+            **Timezone**: ${data.timezone}
+          `),
       ],
     });
 
@@ -91,38 +85,5 @@ export const execute = async (
     } else {
       throw error;
     }
-  }
-};
-
-const field = (name: string, value: string) => ({
-  name,
-  value,
-  inline: true,
-});
-
-const resolveHostname = async (query: string, address: string) => {
-  try {
-    const names = await dns.reverse(address);
-    if (names[0]) return names[0];
-  } catch {
-    // Many addresses have no reverse record.
-  }
-
-  return query === address ? undefined : query;
-};
-
-const coordinates = (ll?: [number, number]) => {
-  if (!ll?.every((value) => Number.isFinite(value))) return;
-  return ll.join(", ");
-};
-
-const placeName = (country: string, region?: string) => {
-  const code = region ? `${country}-${region}` : country;
-
-  try {
-    return regionNames.of(code) ?? region ?? country;
-  } catch {
-    // Subdivision codes such as US-CA are not display names.
-    return region ?? country;
   }
 };
