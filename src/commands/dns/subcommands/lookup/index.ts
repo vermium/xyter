@@ -45,8 +45,8 @@ export const execute = async (
       geo?.city || geo?.region || geo?.country || geo?.timezone || location
     );
 
-    const fields = [field("IP", literal(address))];
-    if (hostname) fields.push(field("Hostname", literal(hostname)));
+    const fields = [field("IP", address)];
+    if (hostname) fields.push(field("Hostname", hostname));
     if (geo?.city) fields.push(field("City", geo.city));
     if (geo?.region) {
       fields.push(field("Region", placeName(geo.country, geo.region)));
@@ -99,9 +99,6 @@ const field = (name: string, value: string) => ({
   value,
   inline: true,
 });
-
-// Discord reads :100: inside an IPv6 address as an emoji shortcode.
-const literal = (value: string) => `\`${value.replace(/`/g, "")}\``;
 
 const resolveHostname = async (query: string, address: string) => {
   try {
