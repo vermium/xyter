@@ -1,59 +1,57 @@
-<h1 align="center">
-  <br>
-  Xyter
-  <br>
-</h1>
+# Xyter
 
-<h4 align="center"> A multi purpose Discord bot written in Typescript with Discord.js that tries to respects your privacy by making features <b>opt-in</b>.</h4>
+A multi-purpose Discord bot written in TypeScript with Discord.js. Server owners turn features on themselves.
 
-  <br>
+[![Discord](https://img.shields.io/discord/774981996878626847.svg?label=Discord&logo=Discord&colorB=7289da&style=for-the-badge)](https://go.zyner.org/discord)
 
-<p align="center">
-  <a href="https://go.zyner.org/discord">
-    <img src="https://img.shields.io/discord/774981996878626847.svg?label=Discord&logo=Discord&colorB=7289da&style=for-the-badge" alt="Support">
-  </a>
-</p>
+Xyter is free software under the GPL. You can self-host it or use the instance hosted by [Zyner](https://zyner.org).
 
-<p align="center">
-  <a href="#overview">Overview</a>
-  •
-  <a href="#installation">Installation</a>
-  •
-  <a href="#join-the-community">Community</a>
-  •
-  <a href="#license">License</a>
-</p>
+Linux is the supported platform. Global settings come from the environment. Per-server settings are changed in Discord with `/settings`.
 
-# Overview
+## Commands
 
-Xyter is a privacy-focused bot - by making a lot of features opt-in and can easily be enabled/disabled by server owners. We are not and will never be one of those who makes proprietary code and making money out of it, we are happily accepting donations to make Xyter even better. And of course, you can self-host this bot or use our cloud instance if you want. We are happily helping you setting up your own instance and we provide same support regardless of if you self-host it or if we host it.
+- **Credits:** balance, gift, top, work, and daily, weekly, and monthly bonuses. Server staff can give, take, set, and transfer credits with `/manage`.
+- **Quotes:** post a saved quote. Configure the channel with `/settings`.
+- **Reputation:** check and repute. Reputation is global for that bot instance, not per server.
+- **Moderation:** prune.
+- **Fun:** meme.
+- **DNS:** look up a domain or IP.
+- **Utils:** about and avatar.
 
-[Installation](#installation) is easy, bot is only supported officially when hosted on **Linux**, if you don't have much Linux knowledge we are happy to help you out on our [Discord server](https://go.zyner.org/discord)! When you have installed the bot you manage settings from within Discord aside from global settings.
+## Installation
 
-**The default set of modules includes and is not limited to:**
+You need a Discord bot token and a PostgreSQL database. The only database setting is `XYTER_DATABASE_URL`. Copy `.env.example` to `.env` and fill in the token, the client id, and that URL. Write the URL out in full. Compose does not expand `${...}` inside `env_file` values.
 
-- Credits (balance,gift,top,work including administrative commands such as give,take,set,transfer)
-- Fun (currently only includes meme)
-- Moderation (currently only includes a prune command, this is because we don't want to implement more damaging commands yet until we have a better solution for permissions)
-- Reputation (allows users to give each other a reputation anonymously, this is global which means all users will have their reputation shown across all server the bot instance is connected to)
+### Docker Compose
 
-# Installation
+The bundled Postgres service uses user `postgres`, password `postgres`, and database `postgres`. From inside the `xyter` container the host name is `postgres`:
 
-**The following platforms are officially supported:**
+```
+XYTER_DATABASE_URL=postgresql://postgres:postgres@postgres:5432/postgres
+```
 
-- Docker
-- Node
-- Pterodactyl
+```sh
+docker compose up -d
+```
 
-If you are still experiencing issues, feel free to join the
-[Official Discord Server](https://go.zyner.org/discord) and ask in the **#support** channel for help.
+The `xyter` container waits until Postgres accepts connections, applies migrations, and then starts. The image is `ghcr.io/vermium/xyter:latest`. Adminer is published on port 8080. Choose the PostgreSQL driver and use server `postgres` with the account above.
 
-# Join the community!
+Postgres data is stored in `./pg`. A directory that already contains a database keeps the account it was created with.
 
-**Xyter** is in continuous development, and is currently still in **beta**!
+### Node
 
-Join us on our [Official Discord Server](https://go.zyner.org/discord)!
+Use Node 26. Point `XYTER_DATABASE_URL` at a database you can reach. When the bot runs on the host and Compose publishes Postgres, the host is `localhost` instead of `postgres`.
 
-# License
+```sh
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run build
+npm start
+```
 
-Released under the [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.en.html) license.
+`npm run dev` compiles in watch mode and sets `XYTER_NODE_ENV=development`. In that mode the bot also registers its commands on the guild in `XYTER_DISCORD_GUILD_ID`.
+
+## License
+
+Released under the [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.en.html).
