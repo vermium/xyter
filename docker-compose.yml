@@ -8,7 +8,7 @@ services:
     env_file:
       - .env
     environment:
-      TZ: ${XYTER_TZ}
+      TZ: ${TZ}
     depends_on:
       - postgres
 
@@ -32,7 +32,7 @@ services:
     volumes:
       - ./pg:/var/lib/postgresql/data
     environment:
-      TZ: ${XYTER_TZ}
+      TZ: ${TZ}
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
